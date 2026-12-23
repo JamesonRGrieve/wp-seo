@@ -60,7 +60,7 @@ final readonly class Editing
     private function savePost(int $id): void
     {
         $post = get_post($id);
-        if ($post === null || !current_user_can('edit_post', $id)) {
+        if ($post === null || $id < 1 || !current_user_can('edit_post', $id)) {
             return;
         }
         foreach ($this->postForm($post)->posted() as $name => $value) {

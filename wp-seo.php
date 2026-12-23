@@ -22,4 +22,5 @@ if (!defined('ABSPATH')) {
 
 require_once __DIR__ . '/vendor/autoload.php';
 
+WpSeo\Wp\Handover::register(__FILE__);
 add_action('plugins_loaded', static fn() => WpSeo\Wp\Plugin::boot(defined('WPSEO_VERSION')));

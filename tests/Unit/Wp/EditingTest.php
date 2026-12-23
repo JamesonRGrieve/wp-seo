@@ -200,6 +200,7 @@ final class EditingTest extends WordPressTestCase
         return str_contains($html, 'wp_seo_nonce') ? $html : '';
     }
 
+    /** @param non-empty-string $hook */
     private static function printed(string $hook, object $about): string
     {
         ob_start();
@@ -208,7 +209,7 @@ final class EditingTest extends WordPressTestCase
         return (string) ob_get_clean();
     }
 
-    /** @return array<string, string> Yoast's fields of the post, by name */
+    /** @return array<array-key, string> Yoast's fields of the post, by name */
     private static function stored(\WP_Post $post): array
     {
         $fields = [];
