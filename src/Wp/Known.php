@@ -110,7 +110,7 @@ final readonly class Known
         }, self::PROFILES);
 
         return new Person(
-            home_url('/') . '#/schema/person/' . wp_hash($user->user_login . $id),
+            home_url('/') . '#/schema/person/' . Stored::text(wp_hash($user->user_login . $id)),
             $user->display_name,
             ($picture ?? (is_string($avatar) ? new Image($avatar) : null))?->captioned($user->display_name),
             get_the_author_meta('description', $id),
