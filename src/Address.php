@@ -30,13 +30,13 @@ final readonly class Address
      *
      * @param list<string> $allowed besides what campaigns add
      *
-     * @return array{array<array-key, mixed>, array<array-key, mixed>} what may stay, and the rest
+     * @return array{array<array-key, mixed>, array<array-key, mixed>} what may stay, always in the same order, and the rest
      */
     public function added(array $allowed): array
     {
         parse_str((string) parse_url($this->address, PHP_URL_QUERY), $query);
-        $stays = array_intersect_key($query, array_flip([...self::CAMPAIGN, ...array_map(trim(...), $allowed)]));
+        $names = array_flip([...self::CAMPAIGN, ...array_map(trim(...), $allowed)]);
 
-        return [$stays, array_diff_key($query, $stays)];
+        return [array_replace(array_intersect_key($names, $query), array_intersect_key($query, $names)), array_diff_key($query, $names)];
     }
 }

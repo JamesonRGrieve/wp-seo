@@ -14,12 +14,13 @@ use WpSeo\Wp\Cleanup;
 
 final class CleanupTest extends WordPressTestCase
 {
-    /** @var array<array-key, mixed> */
+    /** @var array<string, \WP_Hook> */
     private array $hooks = [];
     private string $sent = '';
 
     protected function setUp(): void
     {
+        /** @var array<string, \WP_Hook> $wp_filter */
         global $wp_filter;
         parent::setUp();
         $this->hooks = array_map(static fn(\WP_Hook $hook): \WP_Hook => clone $hook, $wp_filter);
@@ -139,6 +140,8 @@ final class CleanupTest extends WordPressTestCase
             ['/category/beans/page/2/?x=1', ['cat' => $beans, 'paged' => 2], 'https://example.com/category/beans/page/2/'],
             ['/category/beans/feed/?x=1', ['cat' => $beans, 'feed' => 'feed'], 'https://example.com/category/beans/feed/'],
             ['/?s=a+b', ['s' => 'a b'], ''],
+            ['/?s=a+b&post_type=product', ['s' => 'a b', 'post_type' => 'product'], ''],
+            ['/?s=cut+short', ['s' => 'cut'], 'https://example.com/?s=cut'],
             ['/?s=plain&x=1&paged=2', ['s' => 'plain', 'paged' => 2], 'https://example.com/page/2/?s=plain'],
             ['/2026/01/?x=1', ['year' => 2026, 'monthnum' => 1], ''],
         ];

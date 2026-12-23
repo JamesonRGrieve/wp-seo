@@ -213,14 +213,21 @@ final readonly class SettingList
         ];
     }
 
+    /**
+     * @param array<string, string> $labels by the name of the setting
+     *
+     * @return list<Field>
+     */
+    private static function switches(array $labels): array
+    {
+        return array_map(static fn(string $name, string $label): Field => new Field($name, $label, Input::Switch), array_keys($labels), array_values($labels));
+    }
+
     /** @return array<string, list<Field>> */
     private static function cleanup(): array
     {
-        /** @var \Closure(array<string, string>): list<Field> $switches */
-        $switches = static fn(array $labels): array => array_map(static fn(string $name, string $label): Field => new Field($name, $label, Input::Switch), array_keys($labels), $labels);
-
         return [
-            __('Leave out of every page', 'wp-seo') => $switches([
+            __('Leave out of every page', 'wp-seo') => self::switches([
                 'remove_shortlinks' => __('Short links', 'wp-seo'),
                 'remove_rest_api_links' => __('Links to the WordPress API', 'wp-seo'),
                 'remove_rsd_wlw_links' => __('Links for old blog editors', 'wp-seo'),
@@ -230,7 +237,7 @@ final readonly class SettingList
                 'remove_pingback_header' => __('The pingback address', 'wp-seo'),
                 'remove_powered_by_header' => __('The version of PHP', 'wp-seo'),
             ]),
-            __('Switch these feeds off', 'wp-seo') => $switches([
+            __('Switch these feeds off', 'wp-seo') => self::switches([
                 'remove_feed_global' => __('All posts', 'wp-seo'),
                 'remove_feed_global_comments' => __('All comments', 'wp-seo'),
                 'remove_feed_post_comments' => __('Comments of each post', 'wp-seo'),
@@ -243,7 +250,7 @@ final readonly class SettingList
                 'remove_atom_rdf_feeds' => __('The Atom and RDF versions', 'wp-seo'),
             ]),
             __('Search on this site', 'wp-seo') => [
-                ...$switches([
+                ...self::switches([
                     'search_cleanup' => __('Check what is searched for', 'wp-seo'),
                     'search_cleanup_emoji' => __('Refuse emoji and other special signs', 'wp-seo'),
                     'search_cleanup_patterns' => __('Refuse known spam', 'wp-seo'),
@@ -252,7 +259,7 @@ final readonly class SettingList
                 new Field('search_character_limit', __('Longest search, in letters', 'wp-seo')),
             ],
             __('Addresses', 'wp-seo') => [
-                ...$switches([
+                ...self::switches([
                     'stripcategorybase' => __('Leave "category" out of the addresses of categories', 'wp-seo'),
                     'clean_campaign_tracking_urls' => __('Put campaign names (utm) after a #', 'wp-seo'),
                     'clean_permalinks' => __('Take away what a page does not use', 'wp-seo'),

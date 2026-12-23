@@ -21,7 +21,7 @@ final class AddressTest extends TestCase
 
     public function testWhatWasAdded(): void
     {
-        self::assertSame([['gclid' => '1', 'key' => 'k'], ['x' => ['2']]], (new Address('/a/?gclid=1&x[]=2&key=k'))->added(['', ' key']));
+        self::assertSame([['gclid' => '1', 'key' => 'k'], ['x' => ['2']]], (new Address('/a/?key=k&x[]=2&gclid=1'))->added(['', ' key']));
         self::assertSame([[], []], (new Address('/a/'))->added([]));
     }
 }

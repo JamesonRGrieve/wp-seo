@@ -25,7 +25,7 @@ final readonly class CleanAddresses
             add_action('template_redirect', static fn() => self::send((new Address(self::asked()))->withCampaignAside()), 0);
         }
         if ($this->settings->flag('clean_permalinks')) {
-            add_action('template_redirect', fn() => self::send($this->clean(Shown::current())), 1);
+            add_action('template_redirect', fn() => self::send($this->clean(Shown::current())), 2); // after the redirects every site has
         }
         if ($this->settings->flag('redirect_search_pretty_urls')) {
             add_action('template_redirect', static fn() => self::send(self::search(Shown::current())), 2);
@@ -49,13 +49,13 @@ final readonly class CleanAddresses
 
     private function clean(Shown $shown): string
     {
-        [$stays, $rest] = (new Address(self::asked()))->added(explode(',', $this->settings->text('clean_permalinks_extra_variables')));
-        if ($shown->kind === Kind::Search) {
-            unset($rest['s']); // what the page does use
-        }
+        $asked = self::asked();
+        $search = $shown->kind === Kind::Search ? ['post_type'] : []; // a shop searches its products only
+        [$stays, $rest] = (new Address($asked))->added([...explode(',', $this->settings->text('clean_permalinks_extra_variables')), ...$search]);
         $page = $rest === [] || is_user_logged_in() ? '' : self::page($shown);
+        $clean = $page === '' ? '' : add_query_arg(map_deep($stays, static fn(mixed $value): string => rawurlencode(Stored::text($value))), $page);
 
-        return $page === '' ? '' : add_query_arg(map_deep($stays, static fn(mixed $value): string => rawurlencode(Stored::text($value))), $page);
+        return $clean === $asked ? '' : $clean;
     }
 
     /** The address of what is shown. Lists of products and the like use what is added, to sort and to filter. */
@@ -69,7 +69,7 @@ final readonly class CleanAddresses
             $shown->shop => '',
             $shown->kind === Kind::Search => home_url("/{$list}?s=") . rawurlencode(get_search_query(false)),
             $shown->kind === Kind::LatestPosts => home_url('/'),
-            $shown->kind->isSingle() && $numbering->number > 1 => $numbering->address((string) get_permalink($shown->post), min($numbering->number, $numbering->count)),
+            $shown->post !== null && $shown->kind->isSingle() && $numbering->number > 1 => $numbering->address((string) get_permalink($shown->post), min($numbering->number, $numbering->count)),
             $shown->post !== null => (string) get_permalink($shown->post),
             $term !== null => $shown->query->is_feed() ? get_term_feed_link($term->term_id, $term->taxonomy) : get_term_link($term),
             default => '',

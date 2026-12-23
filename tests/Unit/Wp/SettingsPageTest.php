@@ -99,11 +99,16 @@ final class SettingsPageTest extends WordPressTestCase
 
         self::send('breadcrumbs', ['post_types-post-maintax' => ''], ['post_types-post-maintax' => 'category']);
         self::assertSame(['post_types-post-maintax' => 0, 'rssbefore' => '<b>Hi</b>'], get_option('wpseo_titles'));
-        self::send('cleanup', ['search_character_limit' => '40', 'stripcategorybase' => '1']);
-        self::assertSame(40, get_option('wpseo')['search_character_limit'] ?? null);
-        self::assertTrue(get_option('wpseo_titles')['stripcategorybase'] ?? null);
         self::send('site', ['other_social_urls' => ''], ['other_social_urls' => ['https://example.org/one']]);
         self::assertSame(['other_social_urls' => []], get_option('wpseo_social'));
+    }
+
+    public function testTheCleanup(): void
+    {
+        self::send('cleanup', ['search_character_limit' => '40', 'remove_generator' => '1', 'stripcategorybase' => '1']);
+
+        self::assertEquals(['search_character_limit' => 40, 'remove_generator' => true], get_option('wpseo'));
+        self::assertSame(['stripcategorybase' => true], get_option('wpseo_titles'));
     }
 
     public function testOnlySomeoneWhoManagesTheSite(): void

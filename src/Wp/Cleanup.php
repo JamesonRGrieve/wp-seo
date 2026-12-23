@@ -88,6 +88,7 @@ final readonly class Cleanup
         $shown = Shown::current();
         $address = $shown->query->is_feed() ? $this->pageOfFeed($shown->query) : '';
         if (is_string($address) && $address !== '') {
+            array_map(header_remove(...), ['Content-Type', 'Last-Modified', 'Link', 'X-Robots-Tag']); // they were about the feed
             wp_safe_redirect($address, 301, 'WP SEO') && exit;
         }
     }
