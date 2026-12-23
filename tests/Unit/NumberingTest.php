@@ -30,6 +30,6 @@ final class NumberingTest extends TestCase
     #[DataProvider('addresses')]
     public function testAddresses(array $site, string $first, int $number, bool $list, string $expected): void
     {
-        self::assertSame($expected, (new Numbering(...$site))->address($first, $number, $list));
+        self::assertSame($expected, (new Numbering(1, 1, $list, ...$site))->address($first, $number));
     }
 }

@@ -11,6 +11,7 @@ final readonly class Subject
 {
     /**
      * @param string $type    the post type or taxonomy
+     * @param string $listed  for a shop: the post type it lists, whose settings give its title and description
      * @param string $url     its address, without a page number
      * @param string $summary the text to share when nobody wrote a description: an excerpt, or a category's description
      * @param bool   $hidden  kept from search engines unless its own fields say otherwise, such as a private post
@@ -22,6 +23,7 @@ final readonly class Subject
         public Kind $kind,
         public string $type = '',
         public Fields $fields = new Fields(),
+        public string $listed = '',
         public string $url = '',
         public Numbering $numbering = new Numbering(),
         public string $summary = '',

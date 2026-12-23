@@ -10,6 +10,7 @@ namespace WpSeo;
 final readonly class Numbering
 {
     /**
+     * @param bool   $list   a list's parts are at /page/2/, a post's at /2/
      * @param string $base   the word before the number in the address of a list, "page" unless the site changed it
      * @param bool   $pretty whether the site's addresses are names instead of ?p=1
      * @param bool   $slash  whether they end in a slash
@@ -17,13 +18,13 @@ final readonly class Numbering
     public function __construct(
         public int $number = 1,
         public int $count = 1,
+        private bool $list = true,
         private string $base = 'page',
         private bool $pretty = true,
         private bool $slash = true,
     ) {}
 
-    /** @param bool $list a list's parts are at /page/2/, a post's at /2/ */
-    public function address(string $first, int $number, bool $list): string
+    public function address(string $first, int $number): string
     {
         if ($number < 2 || $first === '') {
             return $first;
@@ -33,6 +34,6 @@ final readonly class Numbering
         }
         [$path, $query] = [...explode('?', $first, 2), ''];
 
-        return rtrim($path, '/') . ($list ? "/{$this->base}" : '') . "/{$number}" . ($this->slash ? '/' : '') . ($query === '' ? '' : "?{$query}");
+        return rtrim($path, '/') . ($this->list ? "/{$this->base}" : '') . "/{$number}" . ($this->slash ? '/' : '') . ($query === '' ? '' : "?{$query}");
     }
 }

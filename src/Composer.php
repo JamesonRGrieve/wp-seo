@@ -15,24 +15,26 @@ final readonly class Composer
     public function page(Subject $subject): Page
     {
         $fields = $subject->fields;
-        $title = $this->fill($fields->title !== '' ? $fields->title : $this->settings->title('title-' . self::suffix($subject)));
-        $description = $this->fill($fields->description !== '' ? $fields->description : $this->settings->text('metadesc-' . self::suffix($subject)));
-        $social = $this->fill($fields->socialDescription);
+        $suffix = self::suffix($subject);
+        $title = $this->title($fields, $suffix);
+        $description = $this->description($fields, $suffix);
+        // Yoast shares a shop with the title of a page, not with the one it gives the shop itself.
+        $socialTitle = $this->fill($fields->socialTitle) ?: ($subject->listed !== '' ? $title : '');
+        $social = $this->fill($fields->socialDescription) ?: ($subject->listed !== '' ? $description : '');
         $numbering = $subject->numbering;
-        $list = $subject->kind !== Kind::Single;
-        $address = fn(int $number): string => $number >= 1 && $number <= $numbering->count ? $numbering->address($subject->url, $number, $list) : '';
+        $address = fn(int $number): string => $number >= 1 && $number <= $numbering->count ? $numbering->address($subject->url, $number) : '';
 
         return new Page(
             kind: $subject->kind,
             robots: $this->robots($subject),
-            title: $title,
-            description: $description,
+            title: $subject->listed !== '' ? $this->title($fields, $subject->listed) : $title,
+            description: $subject->listed !== '' ? $this->description($fields, $subject->listed) : $description,
             url: $subject->url,
             canonical: $fields->canonical !== '' ? $fields->canonical : ($address($numbering->number) ?: $subject->url),
             written: $fields->canonical,
             previous: $address($numbering->number - 1),
             next: $address($numbering->number + 1),
-            socialTitle: $this->fill($fields->socialTitle),
+            socialTitle: $socialTitle,
             socialDescription: $social !== '' || $description !== '' ? $social : $subject->summary,
             image: $subject->image,
             xTitle: $this->fill($fields->xTitle),
@@ -40,6 +42,16 @@ final readonly class Composer
             xImage: $subject->xImage,
             credits: $subject->credits,
         );
+    }
+
+    private function title(Fields $fields, string $suffix): string
+    {
+        return $this->fill($fields->title !== '' ? $fields->title : $this->settings->title("title-{$suffix}"));
+    }
+
+    private function description(Fields $fields, string $suffix): string
+    {
+        return $this->fill($fields->description !== '' ? $fields->description : $this->settings->text("metadesc-{$suffix}"));
     }
 
     private function fill(string $template): string

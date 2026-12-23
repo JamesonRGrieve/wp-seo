@@ -71,6 +71,13 @@ final class ComposerTest extends TestCase
         self::assertSame('', self::page($subject, ['metadesc-post' => '%%excerpt%%'])->socialDescription);
     }
 
+    public function testAShopIsTitledLikeItsProductsAndSharedLikeAPage(): void
+    {
+        $page = self::page(new Subject(Kind::Single, 'page', listed: 'product', summary: 'Its excerpt.'), ['title-page' => 'Shop |', 'metadesc-product' => 'Mugs.']);
+
+        self::assertSame(['A plain post - Sample Roastery', 'Mugs.', 'Shop |', 'Its excerpt.'], [$page->title, $page->description, $page->socialTitle, $page->socialDescription]);
+    }
+
     /** @return iterable<string, array{Subject, array<string, bool>, bool}> */
     public static function indexing(): iterable
     {
@@ -111,7 +118,7 @@ final class ComposerTest extends TestCase
     #[DataProvider('parts')]
     public function testParts(Kind $kind, int $number, array $expected): void
     {
-        $page = self::page(new Subject($kind, 'post', url: self::URL, numbering: new Numbering($number, 3)));
+        $page = self::page(new Subject($kind, 'post', url: self::URL, numbering: new Numbering($number, 3, $kind !== Kind::Single)));
 
         self::assertSame($expected, [$page->canonical, $page->previous, $page->next]);
         self::assertSame(self::URL, $page->url);
@@ -119,7 +126,7 @@ final class ComposerTest extends TestCase
 
     public function testAWrittenCanonicalHoldsForEveryPart(): void
     {
-        $page = self::page(new Subject(Kind::Single, 'post', new Fields(canonical: 'https://example.com/original/'), self::URL, new Numbering(2, 3)));
+        $page = self::page(new Subject(Kind::Single, 'post', new Fields(canonical: 'https://example.com/original/'), url: self::URL, numbering: new Numbering(2, 3)));
 
         self::assertSame(['https://example.com/original/', 'https://example.com/original/'], [$page->canonical, $page->written]);
     }
