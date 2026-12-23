@@ -81,7 +81,7 @@ final class VariablesTest extends WordPressTestCase
         wp_update_user(['ID' => 1, 'display_name' => 'Morgan Demo', 'first_name' => 'Morgan', 'last_name' => 'Demo', 'description' => 'Roasts & writes.']);
 
         self::assertSame(
-            ['Morgan Demo', 'Roasts & writes.', 'Morgan', 'Demo', '1'],
+            ['Morgan Demo', 'Roasts &amp; writes.', 'Morgan', 'Demo', '1'], // WordPress stores the & this way
             array_map(self::of(author: 1)->value(...), ['name', 'user_description', 'author_first_name', 'author_last_name', 'userid']),
         );
     }
