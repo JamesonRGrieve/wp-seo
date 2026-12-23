@@ -13,9 +13,10 @@ final class PluginTest extends WordPressTestCase
 {
     protected function tearDown(): void
     {
-        foreach (['init', 'wp_head', 'pre_get_document_title', 'wp_robots', 'woocommerce_open_graph_tags', 'locale', 'admin_notices', 'robots_txt', 'do_parse_request', 'wp_sitemaps_enabled', 'template_redirect', 'wp_headers', 'pre_handle_404', 'the_content_feed', 'the_excerpt_rss', 'get_bloginfo_rss', 'post_link_category', 'comment_reply_link', 'loginout', 'register', 'oembed_response_data', 'category_description', 'term_description'] as $hook) {
+        foreach (['init', 'wp_head', 'pre_get_document_title', 'wp_robots', 'woocommerce_open_graph_tags', 'locale', 'admin_notices', 'robots_txt', 'do_parse_request', 'wp', 'wp_using_themes', 'wp_sitemaps_enabled', 'template_redirect', 'wp_headers', 'pre_handle_404', 'the_content_feed', 'the_excerpt_rss', 'get_bloginfo_rss', 'post_link_category', 'comment_reply_link', 'loginout', 'register', 'oembed_response_data', 'category_description', 'term_description'] as $hook) {
             remove_all_filters($hook);
         }
+        unset($_SERVER['REQUEST_URI']);
     }
 
     /** @param array<string, mixed> $query */
@@ -61,6 +62,17 @@ final class PluginTest extends WordPressTestCase
         self::assertStringContainsString('<meta property="og:url" content="https://example.com/чай/" />', $head);
         self::visit(['s' => '"><script>x']);
         self::assertStringNotContainsString('"><script>x', self::printed('wp_head'));
+    }
+
+    public function testTheSummaryForAiToolsIsOffUntilAskedFor(): void
+    {
+        self::start([]);
+        $_SERVER['REQUEST_URI'] = '/llms.txt';
+        self::assertTrue(apply_filters('do_parse_request', true));
+
+        update_option('wpseo', ['enable_llms_txt' => true]);
+        self::start([]);
+        self::assertFalse(apply_filters('do_parse_request', true));
     }
 
     public function testRobotsTxtNamesTheSitemap(): void

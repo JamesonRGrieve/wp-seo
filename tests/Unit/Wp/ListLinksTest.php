@@ -17,6 +17,12 @@ final class ListLinksTest extends WordPressTestCase
 {
     private const URL = 'https://example.com/journal/';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        remove_all_filters('render_block'); // WordPress's own want a whole block
+    }
+
     protected function tearDown(): void
     {
         remove_all_filters('render_block');
