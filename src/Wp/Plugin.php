@@ -19,9 +19,9 @@ final class Plugin
     private function __construct(private readonly Settings $settings) {}
 
     /** Two plugins printing the same tags would be worse than either, so Yoast goes first while it is active. */
-    public static function boot(): void
+    public static function boot(bool $yoastIsActive): void
     {
-        if (defined('WPSEO_VERSION')) {
+        if ($yoastIsActive) {
             add_action('admin_notices', static function (): void {
                 wp_admin_notice(esc_html__('WP SEO does nothing while Yoast SEO is active. Deactivate Yoast SEO to let it take over; its settings stay as they are.', 'wp-seo'), ['type' => 'warning']);
             });

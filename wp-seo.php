@@ -22,4 +22,4 @@ if (!defined('ABSPATH')) {
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-add_action('plugins_loaded', WpSeo\Wp\Plugin::boot(...));
+add_action('plugins_loaded', static fn() => WpSeo\Wp\Plugin::boot(defined('WPSEO_VERSION')));

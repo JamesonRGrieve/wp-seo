@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace WpSeo\Tests\Unit\Wp;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use WpSeo\Wp\Plugin;
 
 final class PluginTest extends WordPressTestCase
@@ -20,11 +19,11 @@ final class PluginTest extends WordPressTestCase
     }
 
     /** @param array<string, mixed> $query */
-    private static function start(array $query): void
+    private static function start(array $query, bool $yoastIsActive = false): void
     {
         remove_all_filters('init');
         remove_all_filters('wp_head');
-        Plugin::boot();
+        Plugin::boot($yoastIsActive);
         do_action('init');
         self::visit($query);
     }
@@ -99,12 +98,9 @@ final class PluginTest extends WordPressTestCase
         self::assertStringContainsString("<meta property=\"og:locale\" content=\"{$printed}\" />", self::printed('wp_head'));
     }
 
-    #[RunInSeparateProcess]
     public function testItStaysOutOfYoastsWay(): void
     {
-        define('WPSEO_VERSION', '29.1');
-        require_once ABSPATH . 'wp-admin/includes/admin.php';
-        self::start([]);
+        self::start([], yoastIsActive: true);
 
         self::assertStringNotContainsString('og:locale', self::printed('wp_head'));
         self::assertStringContainsString('Yoast SEO is active', self::printed('admin_notices'));

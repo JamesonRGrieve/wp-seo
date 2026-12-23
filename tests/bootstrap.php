@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-/* A real WordPress on a database in memory: stand-ins for its functions would only repeat what we believe about them. */
+/* A real WordPress on a temporary SQLite database: stand-ins for its functions would only repeat what we believe about them. */
 
 // PHPUnit loads this file inside a function, and WordPress expects these to be global.
 global $wpdb, $wp_rewrite, $wp, $wp_query, $wp_the_query, $wp_locale, $table_prefix, $wp_version, $shortcode_tags, $wp_theme_directories;
@@ -22,7 +22,7 @@ register_shutdown_function(static function () use ($content): void {
 });
 
 define('ABSPATH', dirname(__DIR__) . '/vendor/wordpress/core/');
-const DB_PATH = ':memory:';
+define('DB_PATH', $content . '/wp.sqlite'); // not in memory: the plugin's installer opens a connection of its own
 const DB_NAME = 'wp';
 const DB_USER = '';
 const DB_PASSWORD = '';
