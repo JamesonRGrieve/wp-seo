@@ -51,8 +51,8 @@ final readonly class Variables
             'searchphrase' => get_search_query(),
             'archive_title' => get_the_archive_title(),
             'date' => self::archiveDate(),
-            'pt_single' => $this->postType()->labels->singular_name ?? '',
-            'pt_plural' => $this->postType()->labels->name ?? '',
+            'pt_single' => self::text($this->postType()->labels->singular_name ?? ''),
+            'pt_plural' => self::text($this->postType()->labels->name ?? ''),
             'term404' => sanitize_text_field(str_replace('-', ' ', self::query('pagename') ?: self::query('name'))),
             'currentdate' => wp_date(self::format('date_format')) ?: '',
             'currenttime' => wp_date(self::format('time_format')) ?: '',
@@ -79,11 +79,11 @@ final readonly class Variables
             'excerpt_only', 'caption' => $open ? $post->post_excerpt : '',
             'post_content' => $open ? strip_shortcodes($post->post_content) : '',
             'parent_title' => $post->post_parent > 0 ? get_the_title($post->post_parent) : '',
-            'date' => mysql2date(self::format('date_format'), $post->post_date) ?: '',
-            'modified' => mysql2date(self::format('date_format'), $post->post_modified) ?: '',
-            'post_year' => mysql2date('Y', $post->post_date) ?: '',
-            'post_month' => mysql2date('F', $post->post_date) ?: '',
-            'post_day' => mysql2date('d', $post->post_date) ?: '',
+            'date' => self::date(self::format('date_format'), $post->post_date),
+            'modified' => self::date(self::format('date_format'), $post->post_modified),
+            'post_year' => self::date('Y', $post->post_date),
+            'post_month' => self::date('F', $post->post_date),
+            'post_day' => self::date('d', $post->post_date),
             'category' => $this->termNames('category'),
             'tag' => $this->termNames('post_tag'),
             'primary_category' => $this->primaryCategory($post),
@@ -209,6 +209,11 @@ final readonly class Variables
             is_string($month) && $month !== '' => trim($month),
             default => self::query('year'),
         };
+    }
+
+    private static function date(string $format, string $moment): string
+    {
+        return self::text(mysql2date($format, $moment));
     }
 
     private static function query(string $name): string

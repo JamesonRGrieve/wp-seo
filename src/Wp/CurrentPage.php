@@ -74,6 +74,7 @@ final readonly class CurrentPage
 
     private function numbering(Kind $kind, bool $shop): Numbering
     {
+        /** @var \WP_Rewrite $wp_rewrite */
         global $wp_rewrite;
         $post = $this->query->get_queried_object();
         $parts = $kind->isSingle() && !$shop;
@@ -114,7 +115,8 @@ final readonly class CurrentPage
         $stored = is_array($all) && is_array($all[$term->taxonomy] ?? null) ? $all[$term->taxonomy][$term->term_id] ?? null : null;
         $fields = Fields::ofTerm(is_array($stored) ? $stored : []);
         $url = get_term_link($term);
-        $asked = $this->query->tax_query->queried_terms[$term->taxonomy]['terms'] ?? [];
+        $asked = $this->query->tax_query->queried_terms[$term->taxonomy] ?? null;
+        $asked = is_array($asked) ? $asked['terms'] ?? null : null;
 
         return new Subject(
             Kind::Term,

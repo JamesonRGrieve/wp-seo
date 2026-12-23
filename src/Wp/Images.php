@@ -83,7 +83,7 @@ final readonly class Images
     {
         $version = image_get_intermediate_size($id, $size);
 
-        return is_array($version) ? path_join(wp_get_upload_dir()['basedir'], $version['path'] ?? '') : '';
+        return is_array($version) ? path_join(wp_get_upload_dir()['basedir'], $version['path']) : '';
     }
 
     /** An address in the site's own library says more about the image than an address alone. */

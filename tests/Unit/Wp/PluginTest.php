@@ -29,6 +29,7 @@ final class PluginTest extends WordPressTestCase
         self::visit($query);
     }
 
+    /** @param non-empty-string $hook */
     private static function printed(string $hook): string
     {
         ob_start();
@@ -57,7 +58,7 @@ final class PluginTest extends WordPressTestCase
         self::assertSame('Theme', apply_filters('pre_get_document_title', 'Theme'));
     }
 
-    /** @return iterable<string, array{array<string, mixed>, array<string, bool>, array<string, bool|string>}> the post, WordPress's rules, the result */
+    /** @return iterable<string, array{array{meta_input?: array<string, string>}, array<string, bool>, array<string, bool|string>}> the post, WordPress's rules, the result */
     public static function robots(): iterable
     {
         $shown = ['max-image-preview' => 'large', 'max-snippet' => '-1', 'max-video-preview' => '-1'];
@@ -68,9 +69,9 @@ final class PluginTest extends WordPressTestCase
     }
 
     /**
-     * @param array<string, mixed>       $post
-     * @param array<string, bool>        $before
-     * @param array<string, bool|string> $after
+     * @param array{meta_input?: array<string, string>} $post
+     * @param array<string, bool>                       $before
+     * @param array<string, bool|string>                $after
      */
     #[DataProvider('robots')]
     public function testRobots(array $post, array $before, array $after): void

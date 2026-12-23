@@ -139,6 +139,7 @@ final class CurrentPageTest extends WordPressTestCase
     public function testAShopIsThePageChosenForIt(): void
     {
         register_post_type('product', ['public' => true, 'has_archive' => 'shop', 'labels' => ['name' => 'Products']]);
+        /** @var \WP_Rewrite $wp_rewrite */
         global $wp_rewrite;
         $wp_rewrite->flush_rules(false);
         array_map(static fn(): \WP_Post => self::post(['post_type' => 'product']), range(1, 3));

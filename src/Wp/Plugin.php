@@ -14,8 +14,6 @@ use WpSeo\Tag;
 
 final class Plugin
 {
-    public const VERSION = '0.0.1';
-
     private ?Page $page = null;
 
     private function __construct(private readonly Settings $settings) {}
@@ -71,6 +69,7 @@ final class Plugin
 
     private function page(): Page
     {
+        /** @var \WP_Query $wp_the_query */
         global $wp_the_query;
 
         return $this->page ??= (new CurrentPage($this->settings, $wp_the_query))->page();
@@ -86,7 +85,7 @@ final class Plugin
      *
      * @param array<string, bool|string> $robots
      *
-     * @return array<string, bool|string>
+     * @return array<array-key, bool|string>
      */
     private function robots(array $robots): array
     {
@@ -106,10 +105,11 @@ final class Plugin
     {
         $head = new Head($this->settings, wp_strip_all_tags(get_bloginfo('name')), self::locale(), __('Written by', 'wp-seo'), __('Est. reading time', 'wp-seo'));
         foreach ($head->tags($this->page()) as $tag) {
-            echo self::html($tag), "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- html() escapes
+            echo self::html($tag), "\n";
         }
     }
 
+    /** The tag as printed, escaped. */
     private static function html(Tag $tag): string
     {
         $value = str_starts_with($tag->value, 'http') ? esc_url($tag->value) : esc_attr($tag->value);

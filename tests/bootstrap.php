@@ -16,9 +16,9 @@ $sqlite = realpath(__DIR__ . '/../vendor/wordpress/sqlite-database-integration')
 mkdir($content . '/themes', recursive: true);
 file_put_contents($content . '/db.php', "<?php const DB_ENGINE = 'sqlite'; require '{$sqlite}/wp-includes/sqlite/db.php';");
 register_shutdown_function(static function () use ($content): void {
-    require_once ABSPATH . 'wp-admin/includes/file.php';
-    WP_Filesystem();
-    $GLOBALS['wp_filesystem']->rmdir($content, true);
+    require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+    require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+    (new WP_Filesystem_Direct(null))->rmdir($content, true);
 });
 
 define('ABSPATH', dirname(__DIR__) . '/vendor/wordpress/core/');
