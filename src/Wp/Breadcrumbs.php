@@ -33,7 +33,8 @@ final readonly class Breadcrumbs
     {
         $shown = Shown::current();
         $crumbs = (new Trail($this->settings, $shown))->crumbs();
-        $number = $shown->numbering->number;
+        // Of a list in a page, only a post in parts names the page.
+        $number = $shown->kind->isSingle() ? $shown->numbering->current() : $shown->numbering->number;
         if ($number > 1 && !$shown->shop && $shown->kind !== Kind::PostsPage) {
             /* translators: %s: the number of this page of a list. */
             $crumbs[] = new Crumb(sprintf(__('Page %s', 'wp-seo'), $number));

@@ -43,6 +43,7 @@ final readonly class Composer
             credits: $subject->credits,
             ownTitle: $title,
             ownDescription: $description,
+            ownUrl: $subject->listed !== '' ? ($fields->canonical ?: $subject->url) : '',
         );
     }
 

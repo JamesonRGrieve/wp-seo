@@ -59,7 +59,7 @@ final readonly class Known
             return $numbering->number > 1;
         }
 
-        return $this->shown->kind === Kind::Single && $numbering->number === 1 && ($numbering->count > 1 || $this->shown->query->is_paged());
+        return $this->shown->kind === Kind::Single && $numbering->current() === 1 && ($numbering->count > 1 || $this->shown->query->is_paged());
     }
 
     private function site(): Site

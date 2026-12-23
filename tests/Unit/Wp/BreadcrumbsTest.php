@@ -39,6 +39,19 @@ final class BreadcrumbsTest extends WordPressTestCase
         self::assertStringEndsWith('<span><a href="https://example.com/parts/">Parts</a></span> » <span class="breadcrumb_last" aria-current="page">Page 2</span></span>', do_shortcode('[wpseo_breadcrumb]'));
     }
 
+    public function testTheNumberOfAListInAPostInPartsIsAStep(): void
+    {
+        $_GET = ['query-3-page' => '2'];
+        self::visit(['p' => self::post(['post_title' => 'Parts', 'post_content' => 'One<!--nextpage-->Two'])->ID]);
+        $inParts = do_shortcode('[wpseo_breadcrumb]');
+        self::visit(['p' => self::post(['post_title' => 'Whole'])->ID]);
+        $whole = do_shortcode('[wpseo_breadcrumb]');
+        $_GET = [];
+
+        self::assertStringContainsString('>Page 2</span>', $inParts);
+        self::assertStringNotContainsString('Page 2', $whole);
+    }
+
     public function testInATheme(): void
     {
         self::assertSame('<nav>' . self::TRAIL . '</nav>', yoast_breadcrumb('<nav>', '</nav>', false));

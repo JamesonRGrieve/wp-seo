@@ -52,6 +52,15 @@ final class SchemaTest extends TestCase
         return new Person('#morgan', 'Morgan Demo', new Image('https://example.com/m.png'), 'Roasts.', url: self::HOME . 'author/morgan/', links: ['https://x.com/morgan']);
     }
 
+    public function testAShopIsNamedWithoutItsPageNumber(): void
+    {
+        $shop = self::HOME . 'shop/';
+        $graph = self::graph(new Facts(new Page(Kind::Single, canonical: "{$shop}page/2/", ownUrl: $shop), self::site(), $shop, self::trail()));
+
+        self::assertArrayHasKey("{$shop}#breadcrumb", $graph);
+        self::assertArrayNotHasKey("{$shop}page/2/#breadcrumb", $graph);
+    }
+
     public function testAPost(): void
     {
         $entry = new Entry('A plain post', '2026-01-15', '2026-01-16', true, articleType: ['Article'], words: 25, comments: 0, commentable: true, keywords: ['Filter'], sections: ['Beans']);

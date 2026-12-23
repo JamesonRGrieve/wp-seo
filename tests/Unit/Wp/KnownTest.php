@@ -80,6 +80,10 @@ final class KnownTest extends WordPressTestCase
         self::assertCount(1, self::facts(['p' => $post->ID])->trail);
         self::assertCount(2, self::facts(['p' => $post->ID, 'page' => 2])->trail);
         self::assertCount(1, self::facts(['page_id' => self::post(['post_type' => 'page'])->ID, 'paged' => 2])->trail);
+        $_GET = ['query-3-page' => '2'];
+        $facts = self::facts(['p' => $post->ID]);
+        $_GET = [];
+        self::assertCount(2, $facts->trail);
     }
 
     public function testTheSecondPageOfTheShop(): void

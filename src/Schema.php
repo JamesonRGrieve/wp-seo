@@ -19,7 +19,8 @@ final readonly class Schema
     public function __construct(private Facts $facts)
     {
         $this->site = $facts->site;
-        $this->address = $facts->page->kind === Kind::Search ? '' : $facts->page->canonical; // Yoast gives a search none
+        $page = $facts->page;
+        $this->address = $page->kind === Kind::Search ? '' : ($page->ownUrl ?: $page->canonical); // Yoast gives a search none
     }
 
     /** @return list<Piece> */

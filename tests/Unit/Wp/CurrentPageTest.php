@@ -161,7 +161,7 @@ final class CurrentPageTest extends WordPressTestCase
         self::assertSame([Kind::PostTypeArchive, 'Products Archive - Sample Roastery', 'https://example.com/shop/'], [$page->kind, $page->title, $page->url]);
         update_option('woocommerce_shop_page_id', self::post(['post_type' => 'page', 'post_title' => 'Shop'])->ID);
         $page = self::page(['post_type' => 'product', 'paged' => 2], ['title-product' => '%%title%% of mugs', 'title-page' => '%%title%% |']);
-        self::assertSame([Kind::Single, 'Shop of mugs', 'Shop |', 'https://example.com/shop/page/2/'], [$page->kind, $page->title, $page->socialTitle, $page->canonical]);
+        self::assertSame([Kind::Single, 'Shop of mugs', 'Shop |', 'https://example.com/shop/page/2/', 'https://example.com/shop/'], [$page->kind, $page->title, $page->socialTitle, $page->canonical, $page->ownUrl]);
         $front = self::visit(['post_type' => 'product']);
         $front->is_page = true; // as WooCommerce does when the shop is the front page
         self::assertSame(Kind::FrontPage, Shown::by($front)->kind);

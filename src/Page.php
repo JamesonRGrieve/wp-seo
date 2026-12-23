@@ -15,6 +15,7 @@ final readonly class Page
      * @param string $written   the canonical address somebody filled in
      * @param ?Image $xImage    an image somebody chose for X only
      * @param string $ownTitle  the title for structured data, which differs from $title for a shop only
+     * @param string $ownUrl    the address for structured data, where that isn't $canonical: Yoast leaves the page number of a shop out
      */
     public function __construct(
         public Kind $kind,
@@ -35,5 +36,6 @@ final readonly class Page
         public Credits $credits = new Credits(),
         public string $ownTitle = '',
         public string $ownDescription = '',
+        public string $ownUrl = '',
     ) {}
 }
