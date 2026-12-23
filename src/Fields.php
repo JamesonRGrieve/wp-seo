@@ -33,7 +33,7 @@ final readonly class Fields
     /** @param array<array-key, mixed> $meta a post's fields, named without "_yoast_wpseo_" */
     public static function ofPost(array $meta): self
     {
-        $texts = self::texts($meta);
+        $texts = Stored::texts($meta);
 
         return self::read(
             $texts,
@@ -50,7 +50,7 @@ final readonly class Fields
     public static function ofTerm(array $meta): self
     {
         $named = [];
-        foreach (self::texts($meta) as $name => $value) {
+        foreach (Stored::texts($meta) as $name => $value) {
             $named[preg_replace('/^wpseo_/', '', (string) $name) ?? ''] = $value;
         }
 
@@ -92,15 +92,5 @@ final readonly class Fields
             pageType: $meta['schema_page_type'] ?? '',
             articleType: $meta['schema_article_type'] ?? '',
         );
-    }
-
-    /**
-     * @param array<array-key, mixed> $meta
-     *
-     * @return array<array-key, string>
-     */
-    private static function texts(array $meta): array
-    {
-        return array_map(strval(...), array_filter($meta, is_scalar(...)));
     }
 }

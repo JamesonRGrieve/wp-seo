@@ -6,6 +6,7 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
 ## Layout
 
 - `src/` outside `Wp/` — logic without WordPress, all unit-tested. `src/Wp/` — asks WordPress and prints; no decisions.
+- `Stored` gives every value that comes from WordPress its type, once, where it comes in.
 - `Settings` reads Yoast's options under Yoast's own names; `Phrases` holds the translatable words of its defaults.
 - `Subject` is what WordPress knows about the page being shown; `Composer` applies the settings and makes a `Page`.
 - `Page` is what one page's head says, `Head` turns it into tags in Yoast's order.

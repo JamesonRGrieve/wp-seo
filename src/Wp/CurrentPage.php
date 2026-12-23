@@ -13,6 +13,7 @@ use WpSeo\Kind;
 use WpSeo\Numbering;
 use WpSeo\Page;
 use WpSeo\Settings;
+use WpSeo\Stored;
 use WpSeo\Subject;
 
 /** Asks WordPress what is being shown, for the main query of the request. */
@@ -67,9 +68,9 @@ final readonly class CurrentPage
     /** WooCommerce shows its products in place of the page chosen as the shop. That page's fields hold, as with Yoast. */
     private function shop(): ?\WP_Post
     {
-        $id = get_option('woocommerce_shop_page_id');
+        $id = Stored::number(get_option('woocommerce_shop_page_id'));
 
-        return is_numeric($id) && $this->query->is_post_type_archive('product') && !$this->query->is_search() ? get_post((int) $id) : null;
+        return $id > 0 && $this->query->is_post_type_archive('product') && !$this->query->is_search() ? get_post($id) : null;
     }
 
     private function numbering(Kind $kind, bool $shop): Numbering
@@ -78,10 +79,9 @@ final readonly class CurrentPage
         global $wp_rewrite;
         $post = $this->query->get_queried_object();
         $parts = $kind->isSingle() && !$shop;
-        $number = $this->query->get($parts ? 'page' : 'paged');
 
         return new Numbering(
-            max(1, is_numeric($number) ? (int) $number : 1),
+            max(1, Stored::number($this->query->get($parts ? 'page' : 'paged'))),
             $parts ? substr_count($post instanceof \WP_Post ? $post->post_content : '', '<!--nextpage-->') + 1 : max(1, $this->query->max_num_pages),
             $kind !== Kind::Single || $shop,
             $wp_rewrite->pagination_base,
@@ -111,12 +111,10 @@ final readonly class CurrentPage
 
     private function term(\WP_Term $term, Numbering $numbering): Subject
     {
-        $all = get_option('wpseo_taxonomy_meta');
-        $stored = is_array($all) && is_array($all[$term->taxonomy] ?? null) ? $all[$term->taxonomy][$term->term_id] ?? null : null;
-        $fields = Fields::ofTerm(is_array($stored) ? $stored : []);
+        $stored = Stored::list(Stored::list(get_option('wpseo_taxonomy_meta'))[$term->taxonomy] ?? null);
+        $fields = Fields::ofTerm(Stored::list($stored[$term->term_id] ?? null));
         $url = get_term_link($term);
-        $asked = $this->query->tax_query->queried_terms[$term->taxonomy] ?? null;
-        $asked = is_array($asked) ? $asked['terms'] ?? null : null;
+        $asked = Stored::list($this->query->tax_query->queried_terms[$term->taxonomy] ?? null);
 
         return new Subject(
             Kind::Term,
@@ -125,7 +123,7 @@ final readonly class CurrentPage
             url: is_string($url) ? $url : '',
             numbering: $numbering,
             summary: wp_strip_all_tags($term->description),
-            mixed: is_array($asked) && count($asked) > 1,
+            mixed: count(Stored::list($asked['terms'] ?? null)) > 1,
             image: $this->images->ofTerm($term, $fields),
             xImage: Images::forX($fields),
         );
@@ -149,9 +147,7 @@ final readonly class CurrentPage
 
     private function other(Kind $kind, Numbering $numbering): Subject
     {
-        $type = $this->query->get('post_type');
-        $type = is_array($type) ? reset($type) : $type;
-        $type = $kind === Kind::PostTypeArchive && is_string($type) ? $type : '';
+        $type = $kind === Kind::PostTypeArchive ? Stored::firstText($this->query->get('post_type')) : '';
 
         return new Subject(
             $kind,
@@ -171,7 +167,7 @@ final readonly class CurrentPage
     private function dateAddress(): string
     {
         [$year, $month, $day] = array_map(
-            fn(string $name): int => is_numeric($value = $this->query->get($name)) ? (int) $value : 0,
+            fn(string $name): int => Stored::number($this->query->get($name)),
             ['year', 'monthnum', 'day'],
         );
 
@@ -186,8 +182,7 @@ final readonly class CurrentPage
     {
         $author = (int) $post->post_author;
         $isPost = $post->post_type === 'post';
-        $stored = get_post_meta($post->ID, '_yoast_wpseo_estimated-reading-time-minutes', true);
-        $minutes = is_numeric($stored) ? (int) $stored : (int) round(str_word_count(wp_strip_all_tags($post->post_content)) / 200);
+        $minutes = Stored::number(get_post_meta($post->ID, '_yoast_wpseo_estimated-reading-time-minutes', true)) ?: (int) round(str_word_count(wp_strip_all_tags($post->post_content)) / 200);
 
         return new Credits(
             $isPost ? get_the_author_meta('display_name', $author) : '',
@@ -213,16 +208,14 @@ final readonly class CurrentPage
         return (new \DateTimeImmutable($gmt, new \DateTimeZone('UTC')))->format(DATE_W3C);
     }
 
-    /** @return array<string, mixed> Yoast's fields of a post, without the start they share */
+    /** @return array<string, string> Yoast's fields of a post, without the start they share */
     private static function fields(\WP_Post $post): array
     {
-        $fields = [];
-        foreach (get_post_custom_keys($post->ID) ?? [] as $key) {
-            if (str_starts_with($key, '_yoast_wpseo_')) {
-                $fields[substr($key, 13)] = get_post_meta($post->ID, $key, true);
-            }
-        }
+        $keys = preg_grep('/^_yoast_wpseo_/', Stored::texts(get_post_custom_keys($post->ID) ?? [])) ?: [];
 
-        return $fields;
+        return array_combine(
+            array_map(static fn(string $key): string => substr($key, 13), $keys),
+            array_map(static fn(string $key): string => Stored::text(get_post_meta($post->ID, $key, true)), $keys),
+        );
     }
 }

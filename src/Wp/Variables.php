@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace WpSeo\Wp;
 
 use WpSeo\Numbering;
+use WpSeo\Stored;
 
 /** The values of Yoast's title variables on one page. Whatever has no value there is left out of the title. */
 final readonly class Variables
@@ -51,8 +52,8 @@ final readonly class Variables
             'searchphrase' => get_search_query(),
             'archive_title' => get_the_archive_title(),
             'date' => self::archiveDate(),
-            'pt_single' => self::text($this->postType()->labels->singular_name ?? ''),
-            'pt_plural' => self::text($this->postType()->labels->name ?? ''),
+            'pt_single' => Stored::text($this->postType()->labels->singular_name ?? ''),
+            'pt_plural' => Stored::text($this->postType()->labels->name ?? ''),
             'term404' => sanitize_text_field(str_replace('-', ' ', self::query('pagename') ?: self::query('name'))),
             'currentdate' => wp_date(self::format('date_format')) ?: '',
             'currenttime' => wp_date(self::format('time_format')) ?: '',
@@ -88,7 +89,7 @@ final readonly class Variables
             'tag' => $this->termNames('post_tag'),
             'primary_category' => $this->primaryCategory($post),
             'category_title' => $this->firstHierarchicalTerm($post),
-            'focuskw' => self::text(get_post_meta($post->ID, '_yoast_wpseo_focuskw', true)),
+            'focuskw' => Stored::text(get_post_meta($post->ID, '_yoast_wpseo_focuskw', true)),
             default => null,
         };
     }
@@ -137,7 +138,7 @@ final readonly class Variables
 
     private function customField(string $name): string
     {
-        return sanitize_text_field(self::text(match (true) {
+        return sanitize_text_field(Stored::text(match (true) {
             $this->post !== null => get_post_meta($this->post->ID, $name, true),
             $this->term !== null => get_term_meta($this->term->term_id, $name, true),
             default => '',
@@ -164,7 +165,7 @@ final readonly class Variables
 
     private function primaryCategory(\WP_Post $post): string
     {
-        $primary = (int) self::text(get_post_meta($post->ID, '_yoast_wpseo_primary_category', true));
+        $primary = (int) Stored::text(get_post_meta($post->ID, '_yoast_wpseo_primary_category', true));
 
         return array_column($this->terms('category'), 'name', 'term_id')[$primary] ?? '';
     }
@@ -194,10 +195,7 @@ final readonly class Variables
 
     private function postType(): ?\WP_Post_Type
     {
-        $type = get_query_var('post_type');
-        $type = is_array($type) ? reset($type) : $type;
-
-        return get_post_type_object(is_string($type) && $type !== '' ? $type : $this->post->post_type ?? '');
+        return get_post_type_object(Stored::firstText(get_query_var('post_type')) ?: ($this->post->post_type ?? ''));
     }
 
     private static function archiveDate(): string
@@ -213,21 +211,16 @@ final readonly class Variables
 
     private static function date(string $format, string $moment): string
     {
-        return self::text(mysql2date($format, $moment));
+        return Stored::text(mysql2date($format, $moment));
     }
 
     private static function query(string $name): string
     {
-        return self::text(get_query_var($name));
+        return Stored::text(get_query_var($name));
     }
 
     private static function format(string $option): string
     {
-        return self::text(get_option($option));
-    }
-
-    private static function text(mixed $value): string
-    {
-        return is_scalar($value) ? (string) $value : '';
+        return Stored::text(get_option($option));
     }
 }
