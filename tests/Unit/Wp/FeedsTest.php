@@ -70,7 +70,9 @@ final class FeedsTest extends WordPressTestCase
 
         array_map(remove_all_filters(...), self::HOOKS);
         self::start(['rssbefore' => 'By %%authorlink%%: %%BLOGDESCLINK%%', 'rssafter' => '']);
-        self::assertStringStartsWith('<p>By <a href="https://example.com/author/morgan/">Morgan Demo</a>: <a href="https://example.com">Sample Roastery - ', apply_filters('the_content_feed', ''));
+        $credited = apply_filters('the_content_feed', '');
+        self::assertIsString($credited);
+        self::assertStringStartsWith('<p>By <a href="https://example.com/author/morgan/">Morgan Demo</a>: <a href="https://example.com">Sample Roastery - ', $credited);
 
         array_map(remove_all_filters(...), self::HOOKS);
         self::start(['rssafter' => '']);
