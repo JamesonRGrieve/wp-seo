@@ -16,6 +16,8 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
   `SitemapSource` lists one kind of content; WordPress loads no theme after it.
 - `Redirects`, `Feeds`, `Links` and `Breadcrumbs` in `src/Wp/` are what Yoast does outside the head of a page.
   `src/functions.php` holds the function themes call for breadcrumbs.
+- `Cleanup`, `CleanAddresses` and `CategoryAddresses` are Yoast's options that are off by default. Only the last one has
+  rewrite rules; `forget()` makes WordPress work them out again.
 - `Editing` puts Yoast's fields on WordPress's editing screens: `FieldList` says which, `Form` prints and reads them.
 - `SettingsPage` changes Yoast's options, one tab at a time and only what was changed; `SettingList` says what is on each tab.
 - `Handover` marks Yoast's copies as outdated on the way back to Yoast, so it shows what was edited meanwhile.

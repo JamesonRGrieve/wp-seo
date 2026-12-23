@@ -40,16 +40,9 @@ final readonly class Redirects
             $query->is_tax('post_format') && $this->settings->flag('disable-post_format') => home_url('/'),
             $query->is_attachment() && $this->settings->flag('disable-attachment') => (string) wp_get_attachment_url($query->get_queried_object_id()),
             $chosen !== '' => $chosen,
-            $answered !== '' && $query->is_singular() => remove_query_arg('replytocom', self::asked()) . '#comment-' . (int) $answered,
-            Stored::text($_GET['cat'] ?? null) === '-1' => remove_query_arg('cat', self::asked()),
+            $answered !== '' && $query->is_singular() => remove_query_arg('replytocom', CleanAddresses::asked()) . '#comment-' . (int) $answered,
+            Stored::text($_GET['cat'] ?? null) === '-1' => remove_query_arg('cat', CleanAddresses::asked()),
             default => '',
         };
-    }
-
-    private static function asked(): string
-    {
-        $origin = preg_replace('/^(https?:\/\/[^\/]+).*/', '$1', home_url()) ?? '';
-
-        return esc_url_raw($origin . Stored::text($_SERVER['REQUEST_URI'] ?? null));
     }
 }

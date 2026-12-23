@@ -71,6 +71,7 @@ final readonly class Settings
             'breadcrumbs-archiveprefix' => $words->crumbArchive,
             'breadcrumbs-searchprefix' => $words->crumbSearch,
             'breadcrumbs-sep' => '»',
+            'search_character_limit' => '50',
             'company_or_person' => 'company',
             'twitter_card_type' => 'summary_large_image',
             'schema-article-type-post' => 'Article',

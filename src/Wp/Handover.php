@@ -16,12 +16,14 @@ final class Handover
 {
     public static function register(string $file): void
     {
+        register_activation_hook($file, CategoryAddresses::forget(...));
         register_deactivation_hook($file, self::toYoast(...));
         add_action('activate_wordpress-seo/wp-seo.php', self::toYoast(...));
     }
 
     private static function toYoast(): void
     {
+        CategoryAddresses::forget();
         /** @var \wpdb $wpdb */
         global $wpdb;
         $table = "{$wpdb->prefix}yoast_indexable";

@@ -15,8 +15,8 @@ use WpSeo\Stored;
 final readonly class SettingsPage
 {
     private const GENERAL = [
-        'enable_xml_sitemap', 'enable_schema', 'enable_enhanced_slack_sharing', 'disableadvanced_meta', 'deny_search_crawling', 'deny_wp_json_crawling',
-        'deny_adsbot_crawling', 'googleverify', 'msverify', 'yandexverify', 'baiduverify', 'ahrefsverify',
+        'enable_xml_sitemap', 'enable_schema', 'enable_enhanced_slack_sharing', 'disableadvanced_meta', 'redirect_search_pretty_urls',
+        'googleverify', 'msverify', 'yandexverify', 'baiduverify', 'ahrefsverify',
     ];
     private const SOCIAL = ['facebook_site', 'twitter_site', 'other_social_urls', 'og_default_image', 'og_default_image_id', 'opengraph', 'twitter', 'pinterestverify'];
 
@@ -100,7 +100,7 @@ final readonly class SettingsPage
     private static function typed(?Field $field, string $name, string $value): array|bool|int|string
     {
         return match (true) {
-            $field === null, $name === 'company_or_person_user_id' => (int) $value, // the number of an upload or a person
+            $field === null, $name === 'company_or_person_user_id', $name === 'search_character_limit' => (int) $value, // also the number of an upload
             $field->input === Input::Switch => $value === '1',
             $field->input === Input::Addresses => $value === '' ? [] : explode("\n", $value),
             $value === '' && preg_match('/-(?:maintax|ptparent)$/', $name) === 1 => 0,
@@ -111,7 +111,7 @@ final readonly class SettingsPage
     private static function option(string $name): string
     {
         return match (true) {
-            in_array($name, self::GENERAL, true) => 'wpseo',
+            in_array($name, self::GENERAL, true), preg_match('/^(?:clean|deny|remove|search)_/', $name) === 1 => 'wpseo',
             in_array($name, self::SOCIAL, true) => 'wpseo_social',
             default => 'wpseo_titles',
         };

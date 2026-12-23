@@ -23,6 +23,7 @@ final readonly class SettingList
             'groups' => __('Categories and tags', 'wp-seo'),
             'other' => __('Other pages', 'wp-seo'),
             'breadcrumbs' => __('Breadcrumbs', 'wp-seo'),
+            'cleanup' => __('Clean-up', 'wp-seo'),
             'more' => __('More', 'wp-seo'),
         ];
     }
@@ -35,6 +36,7 @@ final readonly class SettingList
             'groups' => self::groups(),
             'other' => self::other(),
             'breadcrumbs' => self::breadcrumbs(),
+            'cleanup' => self::cleanup(),
             'more' => self::more(),
             default => self::site(),
         };
@@ -207,6 +209,55 @@ final readonly class SettingList
                 new Field('baiduverify', 'Baidu'),
                 new Field('ahrefsverify', 'Ahrefs'),
                 new Field('pinterestverify', 'Pinterest'),
+            ],
+        ];
+    }
+
+    /** @return array<string, list<Field>> */
+    private static function cleanup(): array
+    {
+        /** @var \Closure(array<string, string>): list<Field> $switches */
+        $switches = static fn(array $labels): array => array_map(static fn(string $name, string $label): Field => new Field($name, $label, Input::Switch), array_keys($labels), $labels);
+
+        return [
+            __('Leave out of every page', 'wp-seo') => $switches([
+                'remove_shortlinks' => __('Short links', 'wp-seo'),
+                'remove_rest_api_links' => __('Links to the WordPress API', 'wp-seo'),
+                'remove_rsd_wlw_links' => __('Links for old blog editors', 'wp-seo'),
+                'remove_oembed_links' => __('Links for embedding on other sites', 'wp-seo'),
+                'remove_generator' => __('The version of WordPress', 'wp-seo'),
+                'remove_emoji_scripts' => __('The script for emoji in old browsers', 'wp-seo'),
+                'remove_pingback_header' => __('The pingback address', 'wp-seo'),
+                'remove_powered_by_header' => __('The version of PHP', 'wp-seo'),
+            ]),
+            __('Switch these feeds off', 'wp-seo') => $switches([
+                'remove_feed_global' => __('All posts', 'wp-seo'),
+                'remove_feed_global_comments' => __('All comments', 'wp-seo'),
+                'remove_feed_post_comments' => __('Comments of each post', 'wp-seo'),
+                'remove_feed_authors' => __('Authors', 'wp-seo'),
+                'remove_feed_post_types' => __('Lists of other content', 'wp-seo'),
+                'remove_feed_categories' => __('Categories', 'wp-seo'),
+                'remove_feed_tags' => __('Tags', 'wp-seo'),
+                'remove_feed_custom_taxonomies' => __('Other groupings', 'wp-seo'),
+                'remove_feed_search' => __('Search results', 'wp-seo'),
+                'remove_atom_rdf_feeds' => __('The Atom and RDF versions', 'wp-seo'),
+            ]),
+            __('Search on this site', 'wp-seo') => [
+                ...$switches([
+                    'search_cleanup' => __('Check what is searched for', 'wp-seo'),
+                    'search_cleanup_emoji' => __('Refuse emoji and other special signs', 'wp-seo'),
+                    'search_cleanup_patterns' => __('Refuse known spam', 'wp-seo'),
+                    'redirect_search_pretty_urls' => __('Lead /search/… to /?s=…', 'wp-seo'),
+                ]),
+                new Field('search_character_limit', __('Longest search, in letters', 'wp-seo')),
+            ],
+            __('Addresses', 'wp-seo') => [
+                ...$switches([
+                    'stripcategorybase' => __('Leave "category" out of the addresses of categories', 'wp-seo'),
+                    'clean_campaign_tracking_urls' => __('Put campaign names (utm) after a #', 'wp-seo'),
+                    'clean_permalinks' => __('Take away what a page does not use', 'wp-seo'),
+                ]),
+                new Field('clean_permalinks_extra_variables', __('Names that may stay', 'wp-seo'), hint: __('Separated by commas. Shops and other plugins may need theirs, such as "key" for WooCommerce orders.', 'wp-seo')),
             ],
         ];
     }

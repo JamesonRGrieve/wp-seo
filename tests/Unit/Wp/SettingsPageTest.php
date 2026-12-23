@@ -65,6 +65,7 @@ final class SettingsPageTest extends WordPressTestCase
         yield 'groups' => ['groups', ['disable-post_format', 'title-tax-category', 'noindex-tax-topic']];
         yield 'other' => ['other', ['title-home-wpseo', 'open_graph_frontpage_image', 'disable-author', 'title-404-wpseo']];
         yield 'breadcrumbs' => ['breadcrumbs', ['breadcrumbs-sep', 'post_types-post-maintax', 'taxonomy-topic-ptparent']];
+        yield 'cleanup' => ['cleanup', ['remove_shortlinks', 'remove_feed_search', 'search_character_limit', 'stripcategorybase']];
         yield 'more' => ['more', ['enable_schema', 'rssafter', 'deny_adsbot_crawling', 'googleverify']];
     }
 
@@ -98,6 +99,9 @@ final class SettingsPageTest extends WordPressTestCase
 
         self::send('breadcrumbs', ['post_types-post-maintax' => ''], ['post_types-post-maintax' => 'category']);
         self::assertSame(['post_types-post-maintax' => 0, 'rssbefore' => '<b>Hi</b>'], get_option('wpseo_titles'));
+        self::send('cleanup', ['search_character_limit' => '40', 'stripcategorybase' => '1']);
+        self::assertSame(40, get_option('wpseo')['search_character_limit'] ?? null);
+        self::assertTrue(get_option('wpseo_titles')['stripcategorybase'] ?? null);
         self::send('site', ['other_social_urls' => ''], ['other_social_urls' => ['https://example.org/one']]);
         self::assertSame(['other_social_urls' => []], get_option('wpseo_social'));
     }
@@ -110,10 +114,14 @@ final class SettingsPageTest extends WordPressTestCase
         self::assertFalse(get_option('wpseo_titles'));
     }
 
-    /** What WordPress calls the page; the first word depends on whether its menu is loaded. */
+    /**
+     * What WordPress calls the page; the first word depends on whether its menu is loaded.
+     *
+     * @return non-empty-string
+     */
     private static function hook(): string
     {
-        return get_plugin_page_hookname('wp-seo', 'options-general.php') ?: 'none';
+        return get_plugin_page_hookname('wp-seo', 'options-general.php');
     }
 
     /** @param array<string, mixed> $settings */

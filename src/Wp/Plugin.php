@@ -49,6 +49,9 @@ final class Plugin
         add_filter('category_description', 'do_shortcode');
         add_filter('term_description', 'do_shortcode');
         (new Breadcrumbs($this->settings))->register();
+        (new CategoryAddresses($this->settings))->register();
+        (new CleanAddresses($this->settings))->register();
+        (new Cleanup($this->settings))->register();
         (new Editing($this->settings))->register();
         (new Feeds($this->settings))->register();
         (new Links($this->settings))->register();
