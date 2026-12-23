@@ -39,7 +39,7 @@ final readonly class AuthorSitemap implements SitemapSource
             return [];
         }
         $who = $this->settings->flag('noindex-author-noposts-wpseo') ? ['has_published_posts' => ['post']] : ['capability' => ['edit_posts']];
-        $found = array_map(Stored::number(...), get_users(['fields' => 'ID', 'orderby' => 'ID', ...$who]));
+        $found = array_values(array_map(Stored::number(...), Stored::list(get_users(['fields' => 'ID', 'orderby' => 'ID', ...$who]))));
         update_meta_cache('user', $found);
         $users = array_values(array_filter($found, static fn(int $user): bool => get_user_meta($user, 'wpseo_noindex_author', true) !== 'on'));
         usort($users, static fn(int $one, int $other): int => self::updated($other) <=> self::updated($one));

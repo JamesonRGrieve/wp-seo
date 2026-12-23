@@ -77,6 +77,7 @@ final class SitemapsTest extends WordPressTestCase
     /** A post last changed on this day of January. */
     private static function changed(int $day, string $title, string $type = 'post'): \WP_Post
     {
+        /** @var \wpdb $wpdb */
         global $wpdb;
         $post = self::post(['post_title' => $title, 'post_type' => $type]);
         $date = sprintf('2026-01-%02d 10:00:00', $day);

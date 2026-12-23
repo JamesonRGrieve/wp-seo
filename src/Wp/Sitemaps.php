@@ -81,18 +81,26 @@ final readonly class Sitemaps
         };
     }
 
+    /** @return list<SitemapSource> in the order of the index */
+    private function sources(): array
+    {
+        return [new PostSitemap($this->settings, $this->size), new TermSitemap($this->settings, $this->size), new AuthorSitemap($this->settings, $this->size)];
+    }
+
     private function xml(string $path): ?string
     {
-        $sources = [new PostSitemap($this->settings, $this->size), new TermSitemap($this->settings, $this->size), new AuthorSitemap($this->settings, $this->size)];
         if ($path === self::INDEX) {
-            $maps = array_merge(...array_map(static fn(SitemapSource $source): array => $source->index(), $sources));
+            $maps = [];
+            foreach ($this->sources() as $source) {
+                $maps = [...$maps, ...$source->index()];
+            }
 
             return $maps === [] ? null : SitemapXml::index($maps);
         }
         if (preg_match('/^\/([^\/]+?)-sitemap(\d*)\.xml$/', $path, $asked) !== 1) {
             return null;
         }
-        foreach ($sources as $source) {
+        foreach ($this->sources() as $source) {
             $entries = $source->page($asked[1], max(1, (int) $asked[2]));
             if ($entries !== null) {
                 return SitemapXml::pages($entries);

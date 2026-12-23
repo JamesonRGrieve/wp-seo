@@ -18,6 +18,7 @@ final class Posts
 
     public static function count(string $type): int
     {
+        /** @var \wpdb $wpdb */
         global $wpdb;
 
         return Stored::number($wpdb->get_var($wpdb->prepare('SELECT COUNT(*) ' . self::PUBLIC, $wpdb->posts, $wpdb->posts, $type)));
@@ -26,6 +27,7 @@ final class Posts
     /** @return list<\WP_Post> the longest unchanged first */
     public static function some(string $type, int $offset, int $count): array
     {
+        /** @var \wpdb $wpdb */
         global $wpdb;
         $ids = array_map(Stored::number(...), $wpdb->get_col($wpdb->prepare('SELECT p.ID ' . self::PUBLIC . ' ORDER BY p.post_modified, p.ID LIMIT %d OFFSET %d', $wpdb->posts, $wpdb->posts, $type, $count, $offset)));
 
@@ -35,6 +37,7 @@ final class Posts
     /** When any post of this type last changed. */
     public static function modified(string $type): string
     {
+        /** @var \wpdb $wpdb */
         global $wpdb;
         $gmt = Stored::text($wpdb->get_var($wpdb->prepare("SELECT MAX(post_modified_gmt) FROM %i WHERE post_type = %s AND post_status IN ('publish', 'inherit')", $wpdb->posts, $type)));
 
@@ -44,6 +47,7 @@ final class Posts
     /** @return array<int, string> by the id of the term: when a post in it last changed */
     public static function modifiedByTerm(string $taxonomy): array
     {
+        /** @var \wpdb $wpdb */
         global $wpdb;
         $rows = $wpdb->get_results($wpdb->prepare(
             "SELECT t.term_id AS term, MAX(p.post_modified_gmt) AS modified FROM %i AS t
