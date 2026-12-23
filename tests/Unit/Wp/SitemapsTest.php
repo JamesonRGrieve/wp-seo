@@ -24,10 +24,9 @@ final class SitemapsTest extends WordPressTestCase
 
     private static function forget(): void
     {
-        foreach (['wp_sitemaps_enabled', 'do_parse_request', 'wp_headers', 'template_include', 'wp_redirect'] as $hook) {
+        foreach (['wp_sitemaps_enabled', 'do_parse_request', 'wp_headers', 'wp_using_themes', 'wp', 'wp_redirect'] as $hook) {
             remove_all_filters($hook);
         }
-        remove_filter('redirect_canonical', '__return_false');
     }
 
     /**
@@ -44,11 +43,9 @@ final class SitemapsTest extends WordPressTestCase
         if (apply_filters('do_parse_request', true) === true) {
             return null;
         }
+        self::assertFalse(apply_filters('wp_using_themes', true));
         ob_start();
-        $template = apply_filters('template_include', 'index.php');
-        self::assertIsString($template);
-        self::assertFileExists($template);
-        include $template;
+        do_action('wp');
 
         return (string) ob_get_clean();
     }

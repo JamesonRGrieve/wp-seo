@@ -13,7 +13,7 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
 - `Facts` is everything the structured data of one page is made of (`src/Wp/Known.php` collects it, `Trail` the breadcrumbs);
   `Schema` turns it into pieces in Yoast's order.
 - `Sitemaps` answers at Yoast's addresses by reading the request itself: no rewrite rules, no cache. Each
-  `SitemapSource` lists one kind of content; `templates/nothing.php` is the empty page WordPress loads after it.
+  `SitemapSource` lists one kind of content; WordPress loads no theme after it.
 - `Redirects`, `Feeds`, `Links` and `Breadcrumbs` in `src/Wp/` are what Yoast does outside the head of a page.
   `src/functions.php` holds the function themes call for breadcrumbs.
 - `Editing` puts Yoast's fields on WordPress's editing screens: `FieldList` says which, `Form` prints and reads them.

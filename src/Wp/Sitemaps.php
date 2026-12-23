@@ -50,11 +50,10 @@ final readonly class Sitemaps
             wp_safe_redirect(home_url($elsewhere), 301, 'WP SEO');
         }
         add_filter('wp_headers', static fn(array $headers): array => ['Content-Type' => 'text/xml; charset=UTF-8', 'X-Robots-Tag' => 'noindex, follow'] + $headers);
-        add_filter('redirect_canonical', '__return_false');
-        add_filter('template_include', static function () use ($xml): string {
+        // Without a theme, nothing that replaces templates, such as WooCommerce's "coming soon" page, gets into the answer.
+        add_filter('wp_using_themes', '__return_false');
+        add_action('wp', static function () use ($xml): void {
             echo $xml;
-
-            return dirname(__DIR__, 2) . '/templates/nothing.php';
         }, PHP_INT_MAX);
 
         return false;
