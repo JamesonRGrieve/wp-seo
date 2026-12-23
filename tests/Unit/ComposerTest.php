@@ -69,6 +69,7 @@ final class ComposerTest extends TestCase
 
         self::assertSame('An excerpt.', self::page($subject)->socialDescription);
         self::assertSame('', self::page($subject, ['metadesc-post' => '%%excerpt%%'])->socialDescription);
+        self::assertSame('', self::page($subject, ['metadesc-post' => '%%focuskw%%'])->socialDescription, 'a description that comes out empty');
     }
 
     public function testAShopIsTitledLikeItsProductsAndSharedLikeAPage(): void

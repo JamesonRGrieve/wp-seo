@@ -13,7 +13,7 @@ final class PluginTest extends WordPressTestCase
 {
     protected function tearDown(): void
     {
-        foreach (['init', 'wp_head', 'pre_get_document_title', 'wp_robots', 'locale', 'admin_notices'] as $hook) {
+        foreach (['init', 'wp_head', 'pre_get_document_title', 'wp_robots', 'woocommerce_open_graph_tags', 'locale', 'admin_notices'] as $hook) {
             remove_all_filters($hook);
         }
     }
@@ -78,6 +78,18 @@ final class PluginTest extends WordPressTestCase
         self::start(['p' => self::post($post)->ID]);
 
         self::assertEquals($after, apply_filters('wp_robots', $before));
+    }
+
+    public function testWooCommerceAddsNoSecondType(): void
+    {
+        $tags = [['og:type' => 'product'], ['product:price:amount' => '18.00']];
+        self::start([]);
+        self::assertSame([['product:price:amount' => '18.00']], apply_filters('woocommerce_open_graph_tags', $tags));
+
+        remove_all_filters('woocommerce_open_graph_tags');
+        update_option('wpseo_social', ['opengraph' => false]);
+        self::start([]);
+        self::assertSame($tags, apply_filters('woocommerce_open_graph_tags', $tags));
     }
 
     /** @return iterable<string, array{string, string}> */

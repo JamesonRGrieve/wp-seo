@@ -10,6 +10,7 @@ use WpSeo\Head;
 use WpSeo\Page;
 use WpSeo\Phrases;
 use WpSeo\Settings;
+use WpSeo\Stored;
 use WpSeo\Tag;
 
 final class Plugin
@@ -38,7 +39,22 @@ final class Plugin
         remove_action('wp_head', 'rel_canonical');
         add_action('wp_head', $this->printTags(...), 1);
         add_filter('pre_get_document_title', $this->title(...), 15);
+        if ($this->settings->flag('opengraph')) {
+            add_filter('woocommerce_open_graph_tags', self::withoutType(...));
+        }
         add_filter('wp_robots', $this->robots(...), PHP_INT_MAX - 10);
+    }
+
+    /**
+     * WooCommerce adds tags for its products. The type of the page is already there, and a page has one.
+     *
+     * @param array<array-key, mixed> $tags
+     *
+     * @return list<mixed>
+     */
+    private static function withoutType(array $tags): array
+    {
+        return array_values(array_filter($tags, static fn(mixed $tag): bool => !isset(Stored::list($tag)['og:type'])));
     }
 
     private static function settings(): Settings

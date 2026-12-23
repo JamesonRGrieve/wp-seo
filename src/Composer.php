@@ -35,7 +35,7 @@ final readonly class Composer
             previous: $address($numbering->number - 1),
             next: $address($numbering->number + 1),
             socialTitle: $socialTitle,
-            socialDescription: $social !== '' || $description !== '' ? $social : $subject->summary,
+            socialDescription: $social !== '' || $this->describes($fields, $suffix) ? $social : $subject->summary,
             image: $subject->image,
             xTitle: $this->fill($fields->xTitle),
             xDescription: $this->fill($fields->xDescription),
@@ -52,6 +52,12 @@ final readonly class Composer
     private function description(Fields $fields, string $suffix): string
     {
         return $this->fill($fields->description !== '' ? $fields->description : $this->settings->text("metadesc-{$suffix}"));
+    }
+
+    /** A description that comes out empty still counts as one: behind a password, Yoast shares no excerpt in its place. */
+    private function describes(Fields $fields, string $suffix): bool
+    {
+        return $fields->description !== '' || $this->settings->text("metadesc-{$suffix}") !== '';
     }
 
     private function fill(string $template): string
