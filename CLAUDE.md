@@ -19,6 +19,8 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
 - `Cleanup`, `CleanAddresses` and `CategoryAddresses` are Yoast's options that are off by default. Only the last one has
   rewrite rules; `forget()` makes WordPress work them out again.
 - `Editing` puts Yoast's fields on WordPress's editing screens: `FieldList` says which, `Form` prints and reads them.
+- `src/admin/picture.ts` is the button that chooses a picture. `assets/js/` is built from `src/admin/` and committed:
+  `tools/ci.sh <dir> bootstrap` on a runner lane rebuilds it.
 - `SettingsPage` changes Yoast's options, one tab at a time and only what was changed; `SettingList` says what is on each tab.
 - `Handover` marks Yoast's copies as outdated on the way back to Yoast, so it shows what was edited meanwhile.
 - `tests/bootstrap.php` starts a real WordPress 7.2 on a temporary SQLite database for the tests in `tests/Unit/Wp/`.

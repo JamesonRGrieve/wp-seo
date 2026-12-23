@@ -292,7 +292,7 @@ final readonly class SettingList
 
     private static function picture(string $name, string $label): Field
     {
-        return new Field($name, $label, Input::Address, hint: __('The address of a picture. In the media library: "Copy URL to clipboard".', 'wp-seo'), pictureId: "{$name}_id");
+        return new Field($name, $label, Input::Address, pictureId: "{$name}_id");
     }
 
     /** @param list<string> $types */

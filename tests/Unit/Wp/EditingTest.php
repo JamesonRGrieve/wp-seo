@@ -41,6 +41,22 @@ final class EditingTest extends WordPressTestCase
         self::assertStringNotContainsString('wp_seo[primary_category]', $html);
     }
 
+    public function testAPictureIsChosenByWhoeverMayUpload(): void
+    {
+        self::start();
+        $button = '<button type="button" class="button hide-if-no-js" data-wp-seo-picture="wp-seo-opengraph-image">Choose a picture</button>';
+        add_filter('user_has_cap', $refuse = static fn(array $may): array => ['upload_files' => false] + $may);
+        self::assertStringNotContainsString('data-wp-seo-picture', self::box(self::post()));
+        self::assertFalse(wp_script_is('wp-seo-picture'));
+        remove_filter('user_has_cap', $refuse);
+
+        self::assertStringContainsString($button, self::box(self::post()));
+        self::assertTrue(wp_script_is('wp-seo-picture'));
+        $script = wp_scripts()->query('wp-seo-picture');
+        self::assertInstanceOf(\_WP_Dependency::class, $script);
+        self::assertStringEndsWith('/assets/js/picture.js', (string) $script->src);
+    }
+
     public function testAPostIsSavedInYoastsFields(): void
     {
         self::start();

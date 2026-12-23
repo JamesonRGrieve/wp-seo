@@ -102,7 +102,7 @@ final readonly class FieldList
             }
             $fields[] = new Field("{$network}-title", $name . ': ' . __('title', 'wp-seo'), hint: __('Left empty, the title and description above are used.', 'wp-seo'));
             $fields[] = new Field("{$network}-description", $name . ': ' . __('description', 'wp-seo'), Input::Lines);
-            $fields[] = new Field("{$network}-image", $name . ': ' . __('picture', 'wp-seo'), Input::Address, hint: __('The address of a picture. In the media library: "Copy URL to clipboard".', 'wp-seo'), pictureId: "{$network}-image-id");
+            $fields[] = new Field("{$network}-image", $name . ': ' . __('picture', 'wp-seo'), Input::Address, pictureId: "{$network}-image-id");
         }
 
         return $fields;

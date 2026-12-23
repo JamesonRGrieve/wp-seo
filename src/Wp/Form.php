@@ -95,12 +95,25 @@ final readonly class Form
         return match ($field->input) {
             Input::Line => sprintf('<input type="text" class="large-text" %s value="%s" placeholder="%s">', $named, esc_attr($value), esc_attr($field->placeholder)),
             // Not type="url": browsers refuse an address on this site that starts with "/".
-            Input::Address => sprintf('<input type="text" inputmode="url" class="large-text code" %s value="%s" placeholder="https://">', $named, esc_attr($value)),
+            Input::Address => sprintf('<input type="text" inputmode="url" class="large-text code" %s value="%s" placeholder="https://">', $named, esc_attr($value)) . ($field->pictureId === '' ? '' : self::chooser($id)),
             Input::Switch => sprintf('<input type="hidden" name="%s" value=""><input type="checkbox" %s value="1"%s>', esc_attr($name), $named, checked($value, '1', false)),
             Input::Lines, Input::Markup, Input::Addresses => sprintf('<textarea rows="3" class="large-text" %s placeholder="%s">%s</textarea>', $named, esc_attr($field->placeholder), esc_textarea($value)),
             Input::Choice => sprintf('<select %s>%s</select>', $named, self::options($field, $value)),
             Input::Choices => self::boxes($field, "{$name}[]", explode(',', $value)),
         };
+    }
+
+    /** The button that puts the address of an upload in the field; src/admin/picture.ts does the work. */
+    private static function chooser(string $id): string
+    {
+        if (!current_user_can('upload_files')) {
+            return '';
+        }
+        $script = dirname(__DIR__, 2) . '/assets/js/picture.js';
+        wp_enqueue_media();
+        wp_enqueue_script('wp-seo-picture', plugins_url('picture.js', $script), ['media-editor'], (string) filemtime($script), true);
+
+        return sprintf('<p><button type="button" class="button hide-if-no-js" data-wp-seo-picture="%s">%s</button></p>', esc_attr($id), esc_html__('Choose a picture', 'wp-seo'));
     }
 
     private static function options(Field $field, string $value): string
