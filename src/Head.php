@@ -27,8 +27,13 @@ final readonly class Head
         private string $readingTime = 'Est. reading time',
     ) {}
 
-    /** @return list<Tag> */
-    public function tags(Page $page): array
+    /**
+     * @param string $before the page before this one of a list in the page, for a page that has none itself
+     * @param string $after  the one after it
+     *
+     * @return list<Tag>
+     */
+    public function tags(Page $page, string $before = '', string $after = ''): array
     {
         $openGraph = $this->settings->flag('opengraph');
         $tags = [Tag::name('description', $page->description)];
@@ -37,7 +42,7 @@ final readonly class Head
         } else {
             $tags = [
                 ...$tags,
-                ...($page->robots->index ? $this->addresses($page) : []),
+                ...($page->robots->index ? $this->addresses($page, $before, $after) : []),
                 ...($openGraph ? $this->openGraph($page) : []),
                 ...$this->author($page, $openGraph),
                 ...($this->settings->flag('twitter') ? $this->x($page, $openGraph) : []),
@@ -50,9 +55,9 @@ final readonly class Head
     }
 
     /** @return list<Tag> only for a page that search engines may show; only the first is readable in every alphabet, as with Yoast */
-    private function addresses(Page $page): array
+    private function addresses(Page $page, string $before, string $after): array
     {
-        return [Tag::link('canonical', urldecode($page->canonical)), Tag::link('prev', $page->previous), Tag::link('next', $page->next)];
+        return [Tag::link('canonical', urldecode($page->canonical)), Tag::link('prev', $page->previous !== '' ? $page->previous : $before), Tag::link('next', $page->next !== '' ? $page->next : $after)];
     }
 
     /** @return list<Tag> */

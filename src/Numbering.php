@@ -14,6 +14,8 @@ final readonly class Numbering
      * @param string $base   the word before the number in the address of a list, "page" unless the site changed it
      * @param bool   $pretty whether the site's addresses are names instead of ?p=1
      * @param bool   $slash  whether they end in a slash
+     * @param string $loop   what the address calls the page number of a Query Loop block's list, where it has one
+     * @param int    $turned the page number for the addresses, where that list has another than the page
      */
     public function __construct(
         public int $number = 1,
@@ -22,15 +24,29 @@ final readonly class Numbering
         private string $base = 'page',
         private bool $pretty = true,
         private bool $slash = true,
+        private string $loop = '',
+        private int $turned = 0,
     ) {}
+
+    /** The page whose neighbours the head names. */
+    public function current(): int
+    {
+        return $this->turned > 0 ? $this->turned : $this->number;
+    }
+
+    /** Nobody counted the pages of a list in a page, so its number is taken from the address on trust, as Yoast does. */
+    public function has(int $number): bool
+    {
+        return $number >= 1 && $number <= max($this->count, $this->turned);
+    }
 
     public function address(string $first, int $number): string
     {
         if ($number < 2 || $first === '') {
             return $first;
         }
-        if (!$this->pretty) {
-            return $first . (str_contains($first, '?') ? '&' : '?') . "page={$number}";
+        if (!$this->pretty || $this->loop !== '') {
+            return $first . (str_contains($first, '?') ? '&' : '?') . ($this->loop !== '' ? $this->loop : 'page') . "={$number}";
         }
         [$path, $query] = [...explode('?', $first, 2), ''];
 

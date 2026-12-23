@@ -88,14 +88,21 @@ final readonly class Shown
         global $wp_rewrite;
         $post = $query->get_queried_object();
         $parts = $kind->isSingle() && !$shop;
+        $number = max(1, Stored::number($query->get($parts ? 'page' : 'paged')));
+        $count = $parts ? substr_count($post instanceof \WP_Post ? $post->post_content : '', '<!--nextpage-->') + 1 : max(1, $query->max_num_pages);
+        // A list in the page, made with the Query Loop block, has its page number in an address like ?query-3-page=2.
+        $loop = array_values((array) preg_grep('/^query-\d+-page$/D', array_map(strval(...), array_keys($_GET))))[0] ?? '';
+        $turned = $loop === '' ? 0 : Stored::number($_GET[$loop] ?? null);
 
         return new Numbering(
-            max(1, Stored::number($query->get($parts ? 'page' : 'paged'))),
-            $parts ? substr_count($post instanceof \WP_Post ? $post->post_content : '', '<!--nextpage-->') + 1 : max(1, $query->max_num_pages),
+            $number,
+            $count,
             $kind !== Kind::Single || $shop,
             $wp_rewrite->pagination_base,
             $wp_rewrite->using_permalinks(),
             $wp_rewrite->use_trailing_slashes,
+            $loop,
+            $turned > 1 && ($parts ? $turned <= $count : $number === 1) ? $turned : 0,
         );
     }
 }

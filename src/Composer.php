@@ -22,7 +22,7 @@ final readonly class Composer
         $socialTitle = $this->fill($fields->socialTitle) ?: ($subject->listed !== '' ? $title : '');
         $social = $this->fill($fields->socialDescription) ?: ($subject->listed !== '' ? $description : '');
         $numbering = $subject->numbering;
-        $address = fn(int $number): string => $number >= 1 && $number <= $numbering->count ? $numbering->address($subject->url, $number) : '';
+        $address = fn(int $number): string => $numbering->has($number) ? $numbering->address($subject->url, $number) : '';
 
         return new Page(
             kind: $subject->kind,
@@ -30,10 +30,10 @@ final readonly class Composer
             title: $subject->listed !== '' ? $this->title($fields, $subject->listed) : $title,
             description: $subject->listed !== '' ? $this->description($fields, $subject->listed) : $description,
             url: $subject->url,
-            canonical: $fields->canonical !== '' ? $fields->canonical : ($address($numbering->number) ?: $subject->url),
+            canonical: $fields->canonical !== '' ? $fields->canonical : ($address($numbering->current()) ?: $subject->url),
             written: $fields->canonical,
-            previous: $address($numbering->number - 1),
-            next: $address($numbering->number + 1),
+            previous: $address($numbering->current() - 1),
+            next: $address($numbering->current() + 1),
             socialTitle: $socialTitle,
             socialDescription: $social !== '' || $this->describes($fields, $suffix) ? $social : $subject->summary,
             image: $subject->image,

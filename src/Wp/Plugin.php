@@ -20,8 +20,12 @@ use WpSeo\Tag;
 final class Plugin
 {
     private ?Page $page = null;
+    private readonly ListLinks $lists;
 
-    private function __construct(private readonly Settings $settings) {}
+    private function __construct(private readonly Settings $settings)
+    {
+        $this->lists = new ListLinks();
+    }
 
     /** Two plugins printing the same tags would be worse than either, so Yoast goes first while it is active. */
     public static function boot(bool $yoastIsActive): void
@@ -56,6 +60,7 @@ final class Plugin
         (new Editing($this->settings))->register();
         (new Feeds($this->settings))->register();
         (new Links($this->settings))->register();
+        $this->lists->register();
         (new Redirects($this->settings))->register();
         (new SettingsPage($this->settings))->register();
         $sitemap = $this->settings->flag('enable_xml_sitemap') ? Sitemaps::indexAddress() : '';
@@ -141,7 +146,8 @@ final class Plugin
     private function printTags(): void
     {
         $head = new Head($this->settings, wp_strip_all_tags(get_bloginfo('name')), Locale::forFacebook(get_locale()), __('Written by', 'wp-seo'), __('Est. reading time', 'wp-seo'));
-        foreach ($head->tags($this->page()) as $tag) {
+        $url = $this->page()->url;
+        foreach ($head->tags($this->page(), $this->lists->previous($url), $this->lists->next($url)) as $tag) {
             echo self::html($tag), "\n";
         }
         if ($this->settings->flag('enable_schema')) {
