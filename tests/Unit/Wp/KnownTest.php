@@ -79,6 +79,7 @@ final class KnownTest extends WordPressTestCase
 
         self::assertCount(1, self::facts(['p' => $post->ID])->trail);
         self::assertCount(2, self::facts(['p' => $post->ID, 'page' => 2])->trail);
+        self::assertCount(1, self::facts(['page_id' => self::post(['post_type' => 'page'])->ID, 'paged' => 2])->trail);
     }
 
     public function testTheMainImage(): void

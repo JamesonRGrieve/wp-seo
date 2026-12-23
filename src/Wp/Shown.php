@@ -41,7 +41,7 @@ final readonly class Shown
         $shop = self::shop($query);
         $kind = match (true) {
             $shop === null => self::kind($query),
-            get_option('show_on_front') === 'page' && Stored::number(get_option('page_on_front')) === $shop->ID => Kind::FrontPage,
+            $query->is_page => Kind::FrontPage, // WooCommerce says so only there, not at the shop's own address
             default => Kind::Single,
         };
         $object = $shop ?? $query->get_queried_object();

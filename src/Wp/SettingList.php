@@ -44,10 +44,10 @@ final readonly class SettingList
     private static function site(): array
     {
         $people = ['' => __('Nobody', 'wp-seo')];
-        foreach (get_users(['capability' => 'edit_posts', 'orderby' => 'display_name']) as $user) {
-            if ($user instanceof \WP_User) {
-                $people[$user->ID] = $user->display_name;
-            }
+        /** @var list<\WP_User> $users */
+        $users = get_users(['capability' => 'edit_posts', 'orderby' => 'display_name']);
+        foreach ($users as $user) {
+            $people[$user->ID] = $user->display_name;
         }
 
         return [

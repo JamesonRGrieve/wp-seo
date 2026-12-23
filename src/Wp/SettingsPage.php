@@ -92,8 +92,12 @@ final readonly class SettingsPage
         };
     }
 
-    /** As Yoast stores it. */
-    private static function typed(?Field $field, string $name, string $value): mixed
+    /**
+     * As Yoast stores it.
+     *
+     * @return list<string>|bool|int|string
+     */
+    private static function typed(?Field $field, string $name, string $value): array|bool|int|string
     {
         return match (true) {
             $field === null, $name === 'company_or_person_user_id' => (int) $value, // the number of an upload or a person

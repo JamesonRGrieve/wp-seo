@@ -50,12 +50,16 @@ final readonly class Known
         );
     }
 
-    /** Yoast takes the last step for a page number here, even where there is none. */
+    /** Yoast takes the last step for a page number here, even where there is none, as in an address that ends in /page/2/. */
     private function losesItsLastStep(): bool
     {
         $numbering = $this->shown->numbering;
 
-        return $this->shown->shop ? $numbering->number > 1 : $this->shown->kind === Kind::Single && $numbering->count > 1 && $numbering->number === 1;
+        if ($this->shown->shop) {
+            return $numbering->number > 1;
+        }
+
+        return $this->shown->kind === Kind::Single && $numbering->number === 1 && ($numbering->count > 1 || $this->shown->query->is_paged());
     }
 
     private function site(): Site
