@@ -81,11 +81,10 @@ final readonly class ModelText
     /** @return list<\WP_Post> the site's cornerstones, then what changed last */
     private function picked(\WP_Post_Type $type): array
     {
-        $year = $type->name === 'post' ? ['date_query' => [['column' => 'post_date_gmt', 'after' => '1 year ago', 'inclusive' => true]]] : [];
         $posts = $this->settings->flag('enable_cornerstone_content')
             ? self::posts($type->name, $type->hierarchical ? -1 : self::EACH, [['key' => '_yoast_wpseo_is_cornerstone', 'value' => '1']])
             : [];
-        $new = count($posts) < self::EACH ? self::posts($type->name, self::EACH, [], $year) : [];
+        $new = count($posts) < self::EACH ? self::posts($type->name, self::EACH, [], $type->name === 'post') : [];
         $known = array_column($posts, 'ID');
         $new = array_filter($new, static fn(\WP_Post $post): bool => !in_array($post->ID, $known, true));
 
@@ -93,12 +92,12 @@ final readonly class ModelText
     }
 
     /**
-     * @param list<array<string, string>> $meta
-     * @param array<string, mixed>        $more
+     * @param list<array{key: string, value: string}> $meta
+     * @param bool                                    $thisYear only what was published in the last year
      *
      * @return list<\WP_Post> what search engines may show, the last changed first
      */
-    private static function posts(string $type, int $count, array $meta, array $more = []): array
+    private static function posts(string $type, int $count, array $meta, bool $thisYear = false): array
     {
         $shown = ['relation' => 'OR', ['key' => '_yoast_wpseo_meta-robots-noindex', 'compare' => 'NOT EXISTS'], ['key' => '_yoast_wpseo_meta-robots-noindex', 'value' => '1', 'compare' => '!=']];
 
@@ -110,7 +109,8 @@ final readonly class ModelText
             'orderby' => 'modified',
             'order' => 'DESC',
             'meta_query' => [$shown, ...$meta],
-        ] + $more));
+            'date_query' => $thisYear ? [['column' => 'post_date_gmt', 'after' => '1 year ago', 'inclusive' => true]] : [],
+        ]));
     }
 
     /** @return list<\WP_Post> */
