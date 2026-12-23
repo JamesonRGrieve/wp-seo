@@ -24,7 +24,8 @@ final class TextTest extends TestCase
 
     public function testWords(): void
     {
-        self::assertSame(6, Text::words('A plain post', '<p>One</p><p>two</p><pre>not counted</pre>&nbsp;three'));
+        self::assertSame(6, Text::words('A plain post', '<p>One</p><p>two</p><pre>not counted</pre> three'));
+        self::assertSame(3, Text::words('', 'one&nbsp;two'), 'Yoast counts the "nbsp" too');
         self::assertSame(3, Text::words('Свежий кофе', 'каждый'));
     }
 }

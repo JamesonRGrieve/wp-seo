@@ -13,7 +13,7 @@ final class PluginTest extends WordPressTestCase
 {
     protected function tearDown(): void
     {
-        foreach (['init', 'wp_head', 'pre_get_document_title', 'wp_robots', 'woocommerce_open_graph_tags', 'locale', 'admin_notices'] as $hook) {
+        foreach (['init', 'wp_head', 'pre_get_document_title', 'wp_robots', 'woocommerce_open_graph_tags', 'locale', 'admin_notices', 'robots_txt', 'do_parse_request', 'wp_sitemaps_enabled'] as $hook) {
             remove_all_filters($hook);
         }
     }
@@ -47,6 +47,19 @@ final class PluginTest extends WordPressTestCase
         self::assertStringContainsString('<link rel="canonical" href="https://example.com/a-plain-post/" />', $head);
         self::assertStringContainsString('<meta property="og:title" content="A plain post | Sample Roastery" />', $head);
         self::assertSame('A plain post | Sample Roastery', wp_get_document_title());
+    }
+
+    public function testRobotsTxtNamesTheSitemap(): void
+    {
+        self::start([]);
+        self::assertSame("User-agent: *\nDisallow:\n\nSitemap: https://example.com/sitemap_index.xml\n", apply_filters('robots_txt', '', true));
+        self::assertFalse(apply_filters('wp_sitemaps_enabled', true));
+        remove_all_filters('robots_txt');
+        remove_all_filters('wp_sitemaps_enabled');
+        update_option('wpseo', ['enable_xml_sitemap' => false]);
+        self::start([]);
+        self::assertSame("User-agent: *\nDisallow:\n", apply_filters('robots_txt', '', true));
+        self::assertTrue(apply_filters('wp_sitemaps_enabled', true));
     }
 
     public function testStructuredData(): void

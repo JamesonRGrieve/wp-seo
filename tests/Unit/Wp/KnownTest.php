@@ -39,12 +39,12 @@ final class KnownTest extends WordPressTestCase
 
     public function testAPost(): void
     {
-        $tag = self::term('Filter', 'post_tag');
+        $tag = self::term('Paper filters', 'post_tag');
         $post = self::post(['post_content' => 'Four more words here', 'tags_input' => [$tag->name], 'meta_input' => ['_yoast_wpseo_schema_page_type' => 'AboutPage', '_yoast_wpseo_schema_article_type' => 'BlogPosting']]);
         $facts = self::facts(['p' => $post->ID]);
 
         self::assertEquals(
-            new Entry('A plain post', '2026-01-15T10:00:00+00:00', $facts->entry->modified ?? '', true, false, 'AboutPage', ['Article', 'BlogPosting'], 7, 0, true, ['Filter']),
+            new Entry('A plain post', '2026-01-15T10:00:00+00:00', $facts->entry->modified ?? '', true, false, 'AboutPage', ['Article', 'BlogPosting'], 7, 0, true, ['Paper filters']),
             $facts->entry,
         );
         self::assertSame(['https://example.com/x/', '', null, 2], [$facts->id, $facts->thumbnail, $facts->picture, count($facts->trail)]);
@@ -52,10 +52,15 @@ final class KnownTest extends WordPressTestCase
 
     public function testAPageIsNoArticle(): void
     {
-        $page = self::post(['post_type' => 'page', 'post_title' => '', 'post_content' => 'Words.', 'post_password' => 'secret']);
+        $page = self::post(['post_type' => 'page', 'post_title' => '', 'post_content' => 'Words.']);
         $entry = self::facts(['page_id' => $page->ID])->entry;
 
-        self::assertSame(['No title', [], 'WebPage', true, false], [$entry?->headline, $entry?->articleType, $entry?->pageType, $entry?->locked, $entry?->isPost]);
+        self::assertSame(['No title', [], 'WebPage', false, false], [$entry?->headline, $entry?->articleType, $entry?->pageType, $entry?->locked, $entry?->isPost]);
+    }
+
+    public function testBehindAPassword(): void
+    {
+        self::assertTrue(self::facts(['p' => self::post(['post_password' => 'secret'])->ID])->entry?->locked);
     }
 
     public function testBlocks(): void

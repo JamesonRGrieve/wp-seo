@@ -9,6 +9,7 @@ namespace WpSeo\Wp;
 use WpSeo\Head;
 use WpSeo\Page;
 use WpSeo\Phrases;
+use WpSeo\RobotsTxt;
 use WpSeo\Schema;
 use WpSeo\Settings;
 use WpSeo\Stored;
@@ -32,7 +33,7 @@ final class Plugin
         }
         add_action('init', static function (): void {
             (new self(self::settings()))->register();
-        });
+        }, 0); // before WordPress sets up its own sitemaps
     }
 
     public function register(): void
@@ -44,6 +45,11 @@ final class Plugin
             add_filter('woocommerce_open_graph_tags', self::withoutType(...));
         }
         add_filter('wp_robots', $this->robots(...), PHP_INT_MAX - 10);
+        $sitemap = $this->settings->flag('enable_xml_sitemap') ? Sitemaps::indexAddress() : '';
+        if ($sitemap !== '') {
+            (new Sitemaps($this->settings))->register();
+        }
+        add_filter('robots_txt', fn(string $robots): string => RobotsTxt::extended($robots, $this->settings, $sitemap), 99999);
     }
 
     /**

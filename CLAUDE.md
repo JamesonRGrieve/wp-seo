@@ -12,6 +12,8 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
 - `Page` is what one page's head says, `Head` turns it into tags in Yoast's order.
 - `Facts` is everything the structured data of one page is made of (`src/Wp/Known.php` collects it, `Trail` the breadcrumbs);
   `Schema` turns it into pieces in Yoast's order.
+- `Sitemaps` answers at Yoast's addresses by reading the request itself: no rewrite rules, no cache. Each
+  `SitemapSource` lists one kind of content; `templates/nothing.php` is the empty page WordPress loads after it.
 - `tests/bootstrap.php` starts a real WordPress 7.2 on a temporary SQLite database for the tests in `tests/Unit/Wp/`.
 - `tools/ci.sh` — the gate, on a build runner lane or GitHub Actions, never on the desktop. `tools/ratchet.py` and
   `tools/test_ratchet.py` are shared, byte-identical; change them in opnsense-alloy first.
