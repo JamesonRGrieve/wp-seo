@@ -51,7 +51,7 @@ final class CleanupTest extends WordPressTestCase
         self::assertSame(10, has_action('wp_head', 'wp_generator'));
         self::assertFalse(has_filter('feed_links_show_posts_feed'));
         self::assertFalse(has_action('template_redirect'));
-        self::assertFalse(has_filter('term_link'));
+        self::assertFalse(has_filter('category_rewrite_rules'));
         self::assertSame('', $this->fromFeed(['feed' => 'feed'], []));
     }
 
@@ -83,7 +83,7 @@ final class CleanupTest extends WordPressTestCase
         register_post_type('event', ['public' => true, 'has_archive' => 'events']);
         register_taxonomy('topic', 'post', ['public' => true]);
         $beans = self::term('Beans')->term_id;
-        $tag = self::term('Filter', 'post_tag');
+        $tag = self::term('Paper', 'post_tag');
         $topic = self::term('Mugs', 'topic');
         $post = self::post(['post_title' => 'Parts', 'post_category' => [$beans]]);
         $feeds = [
@@ -93,7 +93,7 @@ final class CleanupTest extends WordPressTestCase
             [['feed' => 'feed', 'p' => $post->ID], 'feed_post_comments', 'https://example.com/parts/'],
             [['feed' => 'feed', 'author' => 1], 'feed_authors', 'https://example.com/author/morgan/'],
             [['feed' => 'feed', 'cat' => $beans], 'feed_categories', 'https://example.com/category/beans/'],
-            [['feed' => 'feed', 'tag_id' => $tag->term_id], 'feed_tags', 'https://example.com/tag/filter/'],
+            [['feed' => 'feed', 'tag_id' => $tag->term_id], 'feed_tags', 'https://example.com/tag/paper/'],
             [['feed' => 'feed', 'topic' => $topic->slug], 'feed_custom_taxonomies', get_term_link($topic)],
             [['feed' => 'feed', 'post_type' => 'event'], 'feed_post_types', get_post_type_archive_link('event')],
             [['feed' => 'feed', 's' => 'a b'], 'feed_search', 'https://example.com/?s=a%20b'],
@@ -159,7 +159,9 @@ final class CleanupTest extends WordPressTestCase
         self::assertSame('https://example.com/?s=a%20b', $this->from('/search/a+b/', ['s' => 'a b'], $pretty));
         self::assertSame('https://example.com/page/2/?s=a&x=1', $this->from('/search/a/page/2/?x=1', ['s' => 'a', 'paged' => 2], $pretty));
         self::assertSame('', $this->from('/?s=a', ['s' => 'a'], $pretty));
-        update_option('permalink_structure', '');
+        /** @var \WP_Rewrite $wp_rewrite */
+        global $wp_rewrite;
+        $wp_rewrite->set_permalink_structure('');
         self::assertSame('', $this->from('/?utm_source=news', [], ['clean_campaign_tracking_urls' => true]));
     }
 
@@ -172,7 +174,7 @@ final class CleanupTest extends WordPressTestCase
         $light = self::term('Light', parent: $beans->term_id);
 
         self::assertSame('https://example.com/beans/light/', get_term_link($light));
-        self::assertSame('https://example.com/tag/filter/', get_term_link(self::term('Filter', 'post_tag')));
+        self::assertSame('https://example.com/tag/paper/', get_term_link(self::term('Paper', 'post_tag')));
         $rules = $wp_rewrite->rewrite_rules();
         self::assertSame('index.php?category_name=$matches[1]', $rules['(beans/light)/?$'] ?? '');
         self::assertContains('wpseo_category_redirect', (array) apply_filters('query_vars', []));

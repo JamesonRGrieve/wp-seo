@@ -153,7 +153,8 @@ final class Plugin
     /** The tag as printed, escaped. */
     private static function html(Tag $tag): string
     {
-        $value = str_starts_with($tag->value, 'http') ? esc_url($tag->value) : esc_attr($tag->value);
+        $address = $tag->kind === 'link' || in_array($tag->name, ['og:image', 'twitter:image'], true); // not og:url, which is meant to be read
+        $value = $address ? esc_url($tag->value) : esc_attr($tag->value);
 
         return $tag->kind === 'link'
             ? sprintf('<link rel="%s" href="%s" />', esc_attr($tag->name), $value)

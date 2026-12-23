@@ -76,7 +76,7 @@ final readonly class Head
             Tag::property('og:type', $page->kind->socialType()),
             Tag::property('og:title', $this->socialTitle($page)),
             Tag::property('og:description', $this->socialDescription($page)),
-            Tag::property('og:url', $page->written !== '' && $page->kind !== Kind::PostsPage ? $page->written : $page->url),
+            Tag::property('og:url', urldecode($page->written !== '' && $page->kind !== Kind::PostsPage ? $page->written : $page->url)), // readable, as Yoast prints it
             Tag::property('og:site_name', $this->siteName),
             Tag::property('article:publisher', $single ? $page->credits->publisher : ''),
             Tag::property('article:author', $single ? $page->credits->facebook : ''),

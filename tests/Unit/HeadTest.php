@@ -107,6 +107,7 @@ final class HeadTest extends TestCase
         $page = ['url' => self::SITE . '/here/', 'canonical' => self::SITE . '/original/', 'written' => self::SITE . '/original/'];
 
         self::assertContains('property og:url = https://example.com/original/', self::printed(new Page(Kind::Single, ...$page)));
+        self::assertContains('property og:url = https://example.com/чай/', self::printed(new Page(Kind::Single, ...['written' => 'https://example.com/%d1%87%d0%b0%d0%b9/'] + $page)));
         self::assertContains('property og:url = https://example.com/here/', self::printed(new Page(Kind::PostsPage, ...$page))); // from Yoast's source
     }
 

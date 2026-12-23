@@ -52,6 +52,17 @@ final class PluginTest extends WordPressTestCase
         self::assertSame('A plain post | Sample Roastery', wp_get_document_title());
     }
 
+    public function testTextIsNoAddressAndAnAddressCannotLeaveItsTag(): void
+    {
+        self::visit(['p' => self::post(['post_title' => 'https explained: "a & b"', 'post_name' => 'чай'])->ID]);
+        $head = get_echo('wp_head');
+
+        self::assertStringContainsString('<meta property="og:title" content="https explained: &quot;a &amp; b&quot; - Sample Roastery" />', $head);
+        self::assertStringContainsString('<meta property="og:url" content="https://example.com/чай/" />', $head);
+        self::visit(['s' => '"><script>x']);
+        self::assertStringNotContainsString('"><script>x', get_echo('wp_head'));
+    }
+
     public function testRobotsTxtNamesTheSitemap(): void
     {
         self::start([]);
