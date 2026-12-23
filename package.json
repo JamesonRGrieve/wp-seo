@@ -25,7 +25,7 @@
 		"eslint-config-prettier": "^10.1.0",
 		"eslint-plugin-import-x": "^4.16.0",
 		"eslint-plugin-promise": "^7.2.0",
-		"happy-dom": "^20.0.0",
+		"happy-dom": "^21.0.4",
 		"knip": "^5.60.0",
 		"prettier": "^3.6.0",
 		"type-coverage": "^2.29.0",
