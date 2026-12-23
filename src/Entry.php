@@ -9,7 +9,7 @@ namespace WpSeo;
 /** What structured data says about one post or page. */
 final readonly class Entry
 {
-    private const ARTICLES = [
+    public const ARTICLES = [
         'Article', 'BlogPosting', 'SocialMediaPosting', 'NewsArticle', 'AdvertiserContentArticle', 'SatiricalArticle', 'ScholarlyArticle',
         'TechArticle', 'Report', 'None',
     ];

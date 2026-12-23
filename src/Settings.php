@@ -101,8 +101,8 @@ final readonly class Settings
 
     private static function defaultFlag(string $name): bool
     {
-        return in_array($name, [
-            'noindex-author-noposts-wpseo', 'noindex-archive-wpseo', 'noindex-tax-post_format', 'disable-attachment',
+        return str_starts_with($name, 'display-metabox-') || in_array($name, [
+            'disableadvanced_meta', 'noindex-author-noposts-wpseo', 'noindex-archive-wpseo', 'noindex-tax-post_format', 'disable-attachment',
             'breadcrumbs-enable', 'breadcrumbs-display-blog-page', 'opengraph', 'twitter', 'enable_xml_sitemap', 'enable_schema',
             'enable_enhanced_slack_sharing', // the "Written by" labels
         ], true);

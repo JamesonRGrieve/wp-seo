@@ -16,6 +16,7 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
   `SitemapSource` lists one kind of content; `templates/nothing.php` is the empty page WordPress loads after it.
 - `Redirects`, `Feeds`, `Links` and `Breadcrumbs` in `src/Wp/` are what Yoast does outside the head of a page.
   `src/functions.php` holds the function themes call for breadcrumbs.
+- `Editing` puts Yoast's fields on WordPress's editing screens: `FieldList` says which, `Form` prints and reads them.
 - `tests/bootstrap.php` starts a real WordPress 7.2 on a temporary SQLite database for the tests in `tests/Unit/Wp/`.
 - `tools/ci.sh` — the gate, on a build runner lane or GitHub Actions, never on the desktop. `tools/ratchet.py` and
   `tools/test_ratchet.py` are shared, byte-identical; change them in opnsense-alloy first.
@@ -24,5 +25,6 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
 
 - "The same as Yoast" is what builder-tooling `wordpress-seo-compare/` recorded or what Yoast's source does, never memory.
 - Work everything out when the page is asked for. Yoast's stored copies go stale; ours must not exist.
-- Yoast's data is read, never changed or deleted: going back must stay possible.
+- Going back to Yoast must stay possible. Its data is only changed where someone fills in a field, in Yoast's own place and
+  form; a field that wasn't on the form stays as it is.
 - Version stays 0.0.1 until a public release.
