@@ -78,8 +78,16 @@ final readonly class FieldList
     /** @return list<Field> */
     private function search(string $of, string $description): array
     {
+        $name = match (true) {
+            str_starts_with($of, 'tax-') => '%%term_title%%',
+            $of === 'author-wpseo' => '%%name%%',
+            default => '%%title%%',
+        };
+        /* translators: 1: a word that is filled in, such as %%title%%. 2: %%sitename%%. */
+        $hint = sprintf(__('Words between two percent signs are filled in for each page, such as %1$s and %2$s.', 'wp-seo'), $name, '%%sitename%%');
+
         return [
-            new Field('title', __('Title', 'wp-seo'), placeholder: $this->settings->title("title-{$of}"), hint: __('Words between %% are filled in for each page, such as %%title%% and %%sitename%%.', 'wp-seo')),
+            new Field('title', __('Title', 'wp-seo'), placeholder: $this->settings->title("title-{$of}"), hint: $hint),
             new Field($description, __('Description', 'wp-seo'), Input::Lines, placeholder: $this->settings->text("metadesc-{$of}")),
         ];
     }

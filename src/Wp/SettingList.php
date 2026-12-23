@@ -59,7 +59,7 @@ final readonly class SettingList
                 new Field('separator', __('Sign between the parts of a title', 'wp-seo'), Input::Choice, Settings::SEPARATORS),
             ],
             __('Who is behind it', 'wp-seo') => [
-                new Field('company_or_person', __('A company or a person', 'wp-seo'), Input::Choice, ['company' => __('Company or organization', 'wp-seo'), 'person' => __('Person', 'wp-seo')]),
+                new Field('company_or_person', __('A company or a person', 'wp-seo'), Input::Choice, ['company' => __('Company or organization', 'wp-seo'), 'person' => __('Person', 'wp-seo')], hint: __('Below, only the fields of the one you choose are used.', 'wp-seo')),
                 new Field('company_name', __('Name of the company', 'wp-seo')),
                 new Field('company_alternate_name', __('Another name for the company', 'wp-seo')),
                 self::picture('company_logo', __('Logo of the company', 'wp-seo')),
@@ -254,7 +254,7 @@ final readonly class SettingList
                     'search_cleanup' => __('Check what is searched for', 'wp-seo'),
                     'search_cleanup_emoji' => __('Refuse emoji and other special signs', 'wp-seo'),
                     'search_cleanup_patterns' => __('Refuse known spam', 'wp-seo'),
-                    'redirect_search_pretty_urls' => __('Lead /search/… to /?s=…', 'wp-seo'),
+                    'redirect_search_pretty_urls' => __('Send /search/… on to /?s=…', 'wp-seo'),
                 ]),
                 new Field('search_character_limit', __('Longest search, in letters', 'wp-seo')),
             ],

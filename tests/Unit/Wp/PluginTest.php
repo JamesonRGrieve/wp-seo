@@ -54,13 +54,13 @@ final class PluginTest extends WordPressTestCase
 
     public function testTextIsNoAddressAndAnAddressCannotLeaveItsTag(): void
     {
-        self::visit(['p' => self::post(['post_title' => 'https explained: "a & b"', 'post_name' => 'чай'])->ID]);
-        $head = get_echo('wp_head');
+        self::start(['p' => self::post(['post_title' => 'https explained: "a & b"', 'post_name' => 'чай'])->ID]);
+        $head = self::printed('wp_head');
 
         self::assertStringContainsString('<meta property="og:title" content="https explained: &quot;a &amp; b&quot; - Sample Roastery" />', $head);
         self::assertStringContainsString('<meta property="og:url" content="https://example.com/чай/" />', $head);
         self::visit(['s' => '"><script>x']);
-        self::assertStringNotContainsString('"><script>x', get_echo('wp_head'));
+        self::assertStringNotContainsString('"><script>x', self::printed('wp_head'));
     }
 
     public function testRobotsTxtNamesTheSitemap(): void

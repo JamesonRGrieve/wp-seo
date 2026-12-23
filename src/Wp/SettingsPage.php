@@ -41,7 +41,10 @@ final readonly class SettingsPage
         foreach (SettingList::tabs() as $name => $label) {
             printf('<a href="%s" class="nav-tab%s">%s</a>', esc_url(self::address($name)), $name === $tab ? ' nav-tab-active' : '', esc_html($label));
         }
-        printf('</nav><p>%s</p>', esc_html__('Words between %% are filled in for each page, such as %%title%%, %%sitename%% and %%sep%%.', 'wp-seo'));
+        echo '</nav>';
+        if (in_array($tab, ['content', 'groups', 'other'], true)) {
+            echo '<p>' . esc_html__('Words between %% are filled in for each page, such as %%title%%, %%sitename%% and %%sep%%.', 'wp-seo') . '</p>';
+        }
         printf('<form id="wp-seo-settings" method="post" action="%s"><input type="hidden" name="action" value="wp_seo"><input type="hidden" name="tab" value="%s">', esc_url(admin_url('admin-post.php')), esc_attr($tab));
         echo $this->form($tab)->html(), get_submit_button(), '</form></div>';
     }
