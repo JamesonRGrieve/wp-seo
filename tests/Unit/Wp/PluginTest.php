@@ -152,6 +152,8 @@ final class PluginTest extends WordPressTestCase
         yield 'language only' => ['ja', 'ja_JP'];
         yield 'language that is its own country' => ['fi', 'fi_FI'];
         yield 'form of a language' => ['de_DE_formal', 'de_DE'];
+        yield 'a country Facebook does not list' => ['en_CA', 'en_US'];
+        yield 'nor its language' => ['zh_SG', 'en_US'];
     }
 
     #[DataProvider('locales')]

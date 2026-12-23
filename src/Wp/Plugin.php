@@ -8,6 +8,7 @@ namespace WpSeo\Wp;
 
 use WpSeo\Head;
 use WpSeo\Kind;
+use WpSeo\Locale;
 use WpSeo\Page;
 use WpSeo\Phrases;
 use WpSeo\RobotsTxt;
@@ -139,7 +140,7 @@ final class Plugin
 
     private function printTags(): void
     {
-        $head = new Head($this->settings, wp_strip_all_tags(get_bloginfo('name')), self::locale(), __('Written by', 'wp-seo'), __('Est. reading time', 'wp-seo'));
+        $head = new Head($this->settings, wp_strip_all_tags(get_bloginfo('name')), Locale::forFacebook(get_locale()), __('Written by', 'wp-seo'), __('Est. reading time', 'wp-seo'));
         foreach ($head->tags($this->page()) as $tag) {
             echo self::html($tag), "\n";
         }
@@ -159,16 +160,5 @@ final class Plugin
         return $tag->kind === 'link'
             ? sprintf('<link rel="%s" href="%s" />', esc_attr($tag->name), $value)
             : sprintf('<meta %s="%s" content="%s" />', $tag->kind, esc_attr($tag->name), $value);
-    }
-
-    /** Facebook wants a country with every language. */
-    private static function locale(): string
-    {
-        $locale = get_locale();
-        $countries = ['ca' => 'ES', 'en' => 'US', 'el' => 'GR', 'et' => 'EE', 'ja' => 'JP', 'sq' => 'AL', 'uk' => 'UA', 'vi' => 'VN', 'zh' => 'CN'];
-
-        $language = substr($locale, 0, 2);
-
-        return preg_match('/^[a-z]{2}_[A-Z]{2}$/', $locale) === 1 ? $locale : $language . '_' . ($countries[$language] ?? strtoupper($language));
     }
 }
