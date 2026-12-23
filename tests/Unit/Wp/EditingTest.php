@@ -44,6 +44,7 @@ final class EditingTest extends WordPressTestCase
     public function testAPictureIsChosenByWhoeverMayUpload(): void
     {
         self::start();
+        wp_dequeue_script('wp-seo-picture');
         $button = '<button type="button" class="button hide-if-no-js" data-wp-seo-picture="wp-seo-opengraph-image">Choose a picture</button>';
         add_filter('user_has_cap', $refuse = static fn(array $may): array => ['upload_files' => false] + $may);
         self::assertStringNotContainsString('data-wp-seo-picture', self::box(self::post()));
