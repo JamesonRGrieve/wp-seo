@@ -8,7 +8,9 @@ namespace WpSeo\Wp;
 
 use WpSeo\Fields;
 use WpSeo\Image;
+use WpSeo\Kind;
 use WpSeo\Settings;
+use WpSeo\Stored;
 
 /** Finds the image to share, in Yoast's order. */
 final readonly class Images
@@ -27,8 +29,7 @@ final readonly class Images
 
         return $this->chosen($fields)
             ?? self::upload((int) get_post_thumbnail_id($post))
-            ?? self::at(self::inGallery($post))
-            ?? self::at(self::inContent($post->post_content))
+            ?? self::at(self::inText($post))
             ?? $this->fallback();
     }
 
@@ -47,6 +48,51 @@ final readonly class Images
     public function fallback(): ?Image
     {
         return self::upload($this->settings->id('og_default_image_id')) ?? self::at($this->settings->text('og_default_image'));
+    }
+
+    /** The address of a page's main image: that of its post, or of the first post in a list. An empty text for none. */
+    public function main(Shown $shown): string
+    {
+        $single = $shown->kind === Kind::FrontPage || ($shown->kind === Kind::Single && !$shown->shop);
+        $first = $shown->query->posts[0] ?? null;
+        $post = match (true) {
+            $single => $shown->post,
+            $shown->kind === Kind::PostsPage, $shown->kind === Kind::LatestPosts => null,
+            default => $first instanceof \WP_Post ? $first : null,
+        };
+        if ($post === null) {
+            return '';
+        }
+        $url = wp_get_attachment_image_url($post->post_type === 'attachment' ? $post->ID : (int) get_post_thumbnail_id($post), 'full');
+
+        return is_string($url) ? $url : ($single ? self::inText($post) : '');
+    }
+
+    /** The logo chosen in a setting, or else the site's own. */
+    public function logo(string $setting): ?Image
+    {
+        $id = $this->settings->id("{$setting}_id")
+            ?: attachment_url_to_postid($this->settings->text($setting))
+            ?: Stored::number(get_option('site_logo'))
+            ?: Stored::number(get_theme_mod('custom_logo'));
+
+        return self::upload($id) ?? self::original($id);
+    }
+
+    /** An image as it was uploaded, given the address of any version of it. */
+    public static function whole(string $address): Image
+    {
+        $id = attachment_url_to_postid(preg_replace('/-\d+x\d+(\.(?:jpeg|jpg|png|gif))$/', '$1', $address) ?? $address);
+
+        return self::original($id) ?? new Image($address);
+    }
+
+    private static function original(int $id): ?Image
+    {
+        $source = $id > 0 ? wp_get_attachment_image_src($id, 'full') : false;
+        $caption = (string) wp_get_attachment_caption($id);
+
+        return is_array($source) ? new Image($source[0], $source[1], $source[2], caption: $caption !== '' ? $caption : Stored::text(get_post_meta($id, '_wp_attachment_image_alt', true))) : null;
     }
 
     /** X takes the file as uploaded, however large. */
@@ -95,6 +141,11 @@ final readonly class Images
     private static function plain(string $url): ?Image
     {
         return $url === '' ? null : new Image($url);
+    }
+
+    private static function inText(\WP_Post $post): string
+    {
+        return self::inGallery($post) ?: self::inContent($post->post_content);
     }
 
     private static function inGallery(\WP_Post $post): string

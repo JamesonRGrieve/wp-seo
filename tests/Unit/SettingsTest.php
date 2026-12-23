@@ -14,6 +14,13 @@ use WpSeo\Template;
 
 final class SettingsTest extends TestCase
 {
+    public function testTexts(): void
+    {
+        $settings = new Settings(['other_social_urls' => ['https://example.com', '', 7], 'damaged' => 'x']);
+
+        self::assertSame([['https://example.com', '7'], [], []], [$settings->texts('other_social_urls'), $settings->texts('damaged'), $settings->texts('missing')]);
+    }
+
     /** @return iterable<string, array{string, array<string, string>, string}> the titles Yoast SEO 29.1 printed as installed */
     public static function defaultTitles(): iterable
     {

@@ -16,28 +16,28 @@ use WpSeo\Settings;
 use WpSeo\Stored;
 use WpSeo\Subject;
 
-/** Asks WordPress what is being shown, for the main query of the request. */
+/** What the head of the page being shown is made of. */
 final readonly class CurrentPage
 {
     private Images $images;
+    private \WP_Query $query;
 
-    public function __construct(private Settings $settings, private \WP_Query $query)
+    public function __construct(private Settings $settings, private Shown $shown)
     {
         $this->images = new Images($settings);
+        $this->query = $shown->query;
     }
 
     public function page(): Page
     {
-        $shop = $this->shop();
-        $kind = $shop === null ? $this->kind() : Kind::Single;
-        $shown = $shop ?? $this->query->get_queried_object();
-        $post = $shown instanceof \WP_Post ? $shown : null;
-        $term = $shown instanceof \WP_Term ? $shown : null;
-        $author = $post !== null ? (int) $post->post_author : ($kind === Kind::Author ? (int) $this->query->get_queried_object_id() : 0);
-        $numbering = $this->numbering($kind, $shop !== null);
+        $kind = $this->shown->kind;
+        $post = $this->shown->post;
+        $term = $this->shown->term;
+        $author = $this->shown->author;
+        $numbering = $this->shown->numbering;
         $subject = match (true) {
             $kind === Kind::Author => $this->author($author, $numbering),
-            $post !== null => $this->post($kind, $post, $numbering, $shop !== null),
+            $post !== null => $this->post($kind, $post, $numbering, $this->shown->shop),
             $term !== null => $this->term($term, $numbering),
             default => $this->other($kind, $numbering),
         };
@@ -47,52 +47,9 @@ final readonly class CurrentPage
         return (new Composer($this->settings, $variables->value(...)))->page($subject);
     }
 
-    private function kind(): Kind
-    {
-        $query = $this->query;
-
-        return match (true) {
-            $query->is_search() => Kind::Search,
-            $query->is_posts_page => Kind::PostsPage,
-            $query->is_home() => Kind::LatestPosts,
-            $query->is_front_page() => Kind::FrontPage,
-            $query->is_singular() => Kind::Single,
-            $query->is_post_type_archive() => Kind::PostTypeArchive,
-            $query->is_tax() || $query->is_tag() || $query->is_category() => Kind::Term,
-            $query->is_author() => Kind::Author,
-            $query->is_date() => Kind::Date,
-            default => Kind::NotFound,
-        };
-    }
-
-    /** WooCommerce shows its products in place of the page chosen as the shop. That page's fields hold, as with Yoast. */
-    private function shop(): ?\WP_Post
-    {
-        $id = Stored::number(get_option('woocommerce_shop_page_id'));
-
-        return $id > 0 && $this->query->is_post_type_archive('product') && !$this->query->is_search() ? get_post($id) : null;
-    }
-
-    private function numbering(Kind $kind, bool $shop): Numbering
-    {
-        /** @var \WP_Rewrite $wp_rewrite */
-        global $wp_rewrite;
-        $post = $this->query->get_queried_object();
-        $parts = $kind->isSingle() && !$shop;
-
-        return new Numbering(
-            max(1, Stored::number($this->query->get($parts ? 'page' : 'paged'))),
-            $parts ? substr_count($post instanceof \WP_Post ? $post->post_content : '', '<!--nextpage-->') + 1 : max(1, $this->query->max_num_pages),
-            $kind !== Kind::Single || $shop,
-            $wp_rewrite->pagination_base,
-            $wp_rewrite->using_permalinks(),
-            $wp_rewrite->use_trailing_slashes,
-        );
-    }
-
     private function post(Kind $kind, \WP_Post $post, Numbering $numbering, bool $shop): Subject
     {
-        $fields = Fields::ofPost(self::fields($post));
+        $fields = self::fields($post);
 
         return new Subject(
             $kind,
@@ -111,8 +68,7 @@ final readonly class CurrentPage
 
     private function term(\WP_Term $term, Numbering $numbering): Subject
     {
-        $stored = Stored::list(Stored::list(get_option('wpseo_taxonomy_meta'))[$term->taxonomy] ?? null);
-        $fields = Fields::ofTerm(Stored::list($stored[$term->term_id] ?? null));
+        $fields = self::fieldsOfTerm($term);
         $url = get_term_link($term);
         $asked = Stored::list($this->query->tax_query->queried_terms[$term->taxonomy] ?? null);
 
@@ -203,13 +159,7 @@ final readonly class CurrentPage
             : $this->settings->text('facebook_site');
     }
 
-    private static function moment(string $gmt): string
-    {
-        return (new \DateTimeImmutable($gmt, new \DateTimeZone('UTC')))->format(DATE_W3C);
-    }
-
-    /** @return array<string, string> Yoast's fields of a post, without the start they share */
-    private static function fields(\WP_Post $post): array
+    public static function fields(\WP_Post $post): Fields
     {
         $fields = [];
         foreach (Stored::texts(get_post_custom_keys($post->ID) ?? []) as $key) {
@@ -218,6 +168,19 @@ final readonly class CurrentPage
             }
         }
 
-        return $fields;
+        return Fields::ofPost($fields);
+    }
+
+    public static function fieldsOfTerm(\WP_Term $term): Fields
+    {
+        $stored = Stored::list(Stored::list(get_option('wpseo_taxonomy_meta'))[$term->taxonomy] ?? null);
+
+        return Fields::ofTerm(Stored::list($stored[$term->term_id] ?? null));
+    }
+
+    /** A date in the database as the web writes it. */
+    public static function moment(string $gmt): string
+    {
+        return (new \DateTimeImmutable($gmt, new \DateTimeZone('UTC')))->format(DATE_W3C);
     }
 }

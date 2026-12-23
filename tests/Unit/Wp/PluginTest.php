@@ -49,6 +49,22 @@ final class PluginTest extends WordPressTestCase
         self::assertSame('A plain post | Sample Roastery', wp_get_document_title());
     }
 
+    public function testStructuredData(): void
+    {
+        self::start(['p' => self::post(['post_title' => 'Beans <!--</script>--> & more'])->ID]);
+        $head = self::printed('wp_head');
+        self::assertSame(1, preg_match('/<script type="application\/ld\+json">\s*(.*?)\s*<\/script>/s', $head, $found));
+        $data = json_decode($found[1] ?? '', true);
+        self::assertIsArray($data);
+        self::assertSame('https://schema.org', $data['@context']);
+        self::assertIsArray($data['@graph']);
+        self::assertSame(['Article', 'WebPage', 'BreadcrumbList', 'WebSite', 'Person'], array_column($data['@graph'], '@type'));
+
+        update_option('wpseo', ['enable_schema' => false]);
+        self::start(['p' => self::post()->ID]);
+        self::assertStringNotContainsString('ld+json', self::printed('wp_head'));
+    }
+
     public function testAnEmptyTitleLeavesTheThemesOwn(): void
     {
         update_option('wpseo_titles', ['title-post' => '%%focuskw%%']);

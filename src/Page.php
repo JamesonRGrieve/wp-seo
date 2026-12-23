@@ -14,6 +14,7 @@ final readonly class Page
      * @param string $canonical the address search engines should use, with its page number
      * @param string $written   the canonical address somebody filled in
      * @param ?Image $xImage    an image somebody chose for X only
+     * @param string $ownTitle  the title for structured data, which differs from $title for a shop only
      */
     public function __construct(
         public Kind $kind,
@@ -32,5 +33,7 @@ final readonly class Page
         public string $xDescription = '',
         public ?Image $xImage = null,
         public Credits $credits = new Credits(),
+        public string $ownTitle = '',
+        public string $ownDescription = '',
     ) {}
 }

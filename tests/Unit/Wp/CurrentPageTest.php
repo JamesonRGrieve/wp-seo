@@ -10,6 +10,7 @@ use WpSeo\Kind;
 use WpSeo\Page;
 use WpSeo\Settings;
 use WpSeo\Wp\CurrentPage;
+use WpSeo\Wp\Shown;
 
 final class CurrentPageTest extends WordPressTestCase
 {
@@ -19,7 +20,7 @@ final class CurrentPageTest extends WordPressTestCase
      */
     private static function page(array $query, array $settings = []): Page
     {
-        return (new CurrentPage(new Settings($settings), self::visit($query)))->page();
+        return (new CurrentPage(new Settings($settings), Shown::by(self::visit($query))))->page();
     }
 
     public function testAPost(): void

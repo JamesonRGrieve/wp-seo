@@ -36,6 +36,12 @@ final readonly class Settings
         return is_scalar($this->stored[$name] ?? null) ? (bool) $this->stored[$name] : self::defaultFlag($name);
     }
 
+    /** @return list<string> those that are filled in */
+    public function texts(string $name): array
+    {
+        return array_values(array_filter(Stored::texts(Stored::list($this->stored[$name] ?? null)), static fn(string $text): bool => $text !== ''));
+    }
+
     /** The id of a post, term, user or image; 0 for none. */
     public function id(string $name): int
     {

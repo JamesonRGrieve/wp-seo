@@ -9,6 +9,7 @@ namespace WpSeo\Wp;
 use WpSeo\Head;
 use WpSeo\Page;
 use WpSeo\Phrases;
+use WpSeo\Schema;
 use WpSeo\Settings;
 use WpSeo\Stored;
 use WpSeo\Tag;
@@ -83,12 +84,17 @@ final class Plugin
         ));
     }
 
-    private function page(): Page
+    private static function shown(): Shown
     {
         /** @var \WP_Query $wp_the_query */
         global $wp_the_query;
 
-        return $this->page ??= (new CurrentPage($this->settings, $wp_the_query))->page();
+        return Shown::by($wp_the_query);
+    }
+
+    private function page(): Page
+    {
+        return $this->page ??= (new CurrentPage($this->settings, self::shown()))->page();
     }
 
     private function title(string $title): string
@@ -122,6 +128,11 @@ final class Plugin
         $head = new Head($this->settings, wp_strip_all_tags(get_bloginfo('name')), self::locale(), __('Written by', 'wp-seo'), __('Est. reading time', 'wp-seo'));
         foreach ($head->tags($this->page()) as $tag) {
             echo self::html($tag), "\n";
+        }
+        if ($this->settings->flag('enable_schema')) {
+            $graph = (new Schema((new Known($this->settings, self::shown()))->facts($this->page())))->graph();
+            // JSON_HEX_TAG: a "</script>" in somebody's text can't end the script.
+            wp_print_inline_script_tag((string) wp_json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG), ['type' => 'application/ld+json']);
         }
     }
 

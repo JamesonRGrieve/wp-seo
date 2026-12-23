@@ -10,6 +10,8 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
 - `Settings` reads Yoast's options under Yoast's own names; `Phrases` holds the translatable words of its defaults.
 - `Subject` is what WordPress knows about the page being shown; `Composer` applies the settings and makes a `Page`.
 - `Page` is what one page's head says, `Head` turns it into tags in Yoast's order.
+- `Facts` is everything the structured data of one page is made of (`src/Wp/Known.php` collects it, `Trail` the breadcrumbs);
+  `Schema` turns it into pieces in Yoast's order.
 - `tests/bootstrap.php` starts a real WordPress 7.2 on a temporary SQLite database for the tests in `tests/Unit/Wp/`.
 - `tools/ci.sh` — the gate, on a build runner lane or GitHub Actions, never on the desktop. `tools/ratchet.py` and
   `tools/test_ratchet.py` are shared, byte-identical; change them in opnsense-alloy first.

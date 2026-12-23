@@ -41,6 +41,8 @@ final readonly class Composer
             xDescription: $this->fill($fields->xDescription),
             xImage: $subject->xImage,
             credits: $subject->credits,
+            ownTitle: $title,
+            ownDescription: $description,
         );
     }
 
