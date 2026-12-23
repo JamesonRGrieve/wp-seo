@@ -211,11 +211,13 @@ final readonly class CurrentPage
     /** @return array<string, string> Yoast's fields of a post, without the start they share */
     private static function fields(\WP_Post $post): array
     {
-        $keys = preg_grep('/^_yoast_wpseo_/', Stored::texts(get_post_custom_keys($post->ID) ?? [])) ?: [];
+        $fields = [];
+        foreach (Stored::texts(get_post_custom_keys($post->ID) ?? []) as $key) {
+            if (str_starts_with($key, '_yoast_wpseo_')) {
+                $fields[substr($key, 13)] = Stored::text(get_post_meta($post->ID, $key, true));
+            }
+        }
 
-        return array_combine(
-            array_map(static fn(string $key): string => substr($key, 13), $keys),
-            array_map(static fn(string $key): string => Stored::text(get_post_meta($post->ID, $key, true)), $keys),
-        );
+        return $fields;
     }
 }
