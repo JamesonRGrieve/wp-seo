@@ -158,7 +158,9 @@ final class SitemapsTest extends WordPressTestCase
 
     public function testTerms(): void
     {
+        remove_filter('pre_term_description', 'wp_filter_kses');
         $beans = self::term('Beans', description: '<img src="/wp-content/uploads/2026/01/beans.png">');
+        add_filter('pre_term_description', 'wp_filter_kses');
         $hidden = self::term('Hidden');
         $copy = self::term('Copy');
         self::term('Empty');

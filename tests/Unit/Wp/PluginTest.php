@@ -81,6 +81,16 @@ final class PluginTest extends WordPressTestCase
         self::assertStringNotContainsString('ld+json', self::printed('wp_head'));
     }
 
+    public function testTheFeedOfTheSiteKeepsItsTitle(): void
+    {
+        update_option('show_on_front', 'page');
+        update_option('page_on_front', self::post(['post_type' => 'page'])->ID);
+        self::start(['feed' => 'feed']);
+        self::assertStringNotContainsString('not found', wp_get_document_title());
+        self::start(['p' => 987654]);
+        self::assertStringContainsString('not found', wp_get_document_title());
+    }
+
     public function testAnEmptyTitleLeavesTheThemesOwn(): void
     {
         update_option('wpseo_titles', ['title-post' => '%%focuskw%%']);

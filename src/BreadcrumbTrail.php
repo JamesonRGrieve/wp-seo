@@ -28,6 +28,6 @@ final class BreadcrumbTrail
         }
         $prefix = $settings->text('breadcrumbs-prefix');
 
-        return ($prefix === '' ? '' : "{$prefix}\n") . '<span>' . implode(" {$settings->text('breadcrumbs-sep')} ", $steps) . '</span>';
+        return ($prefix === '' ? '' : "\t{$prefix}\n") . '<span>' . implode(" {$settings->text('breadcrumbs-sep')} ", $steps) . '</span>';
     }
 }

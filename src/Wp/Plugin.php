@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace WpSeo\Wp;
 
 use WpSeo\Head;
+use WpSeo\Kind;
 use WpSeo\Page;
 use WpSeo\Phrases;
 use WpSeo\RobotsTxt;
@@ -103,6 +104,10 @@ final class Plugin
 
     private function title(string $title): string
     {
+        if ($this->page()->kind === Kind::NotFound && !is_404()) {
+            return $title; // a feed of the whole site is no page
+        }
+
         return $this->page()->title !== '' ? esc_html($this->page()->title) : $title;
     }
 

@@ -71,8 +71,8 @@ final class RedirectsTest extends WordPressTestCase
     {
         $post = self::post();
 
-        self::assertSame('/a-plain-post/?x=1#comment-7', self::target(['p' => $post->ID], [], '/a-plain-post/?replytocom=7&x=1'));
+        self::assertSame('https://example.com/a-plain-post/?x=1#comment-7', self::target(['p' => $post->ID], [], '/a-plain-post/?replytocom=7&x=1'));
         self::assertNull(self::target([], [], '/?replytocom=7'));
-        self::assertSame('/journal/', self::target([], [], '/journal/?cat=-1'));
+        self::assertSame('https://example.com/journal/', self::target([], [], '/journal/?cat=-1'));
     }
 }

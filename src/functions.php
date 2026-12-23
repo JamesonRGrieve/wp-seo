@@ -18,7 +18,7 @@ if (!function_exists('yoast_breadcrumb')) {
         }
         $html = $before . do_shortcode('[wpseo_breadcrumb]') . $after;
         if ($display) {
-            echo wp_kses_post($html);
+            echo $html;
 
             return '';
         }

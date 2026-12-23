@@ -11,7 +11,7 @@ use WpSeo\Wp\Breadcrumbs;
 
 final class BreadcrumbsTest extends WordPressTestCase
 {
-    private const TRAIL = '<span><span><a href="https://example.com/">Home</a></span> » <span class="breadcrumb_last" aria-current="page">Mugs &#038; more</span></span>';
+    private const TRAIL = '<span><span><a href="https://example.com/">Home</a></span> » <span class="breadcrumb_last" aria-current="page">Mugs &amp; more</span></span>';
 
     protected function setUp(): void
     {
@@ -30,6 +30,13 @@ final class BreadcrumbsTest extends WordPressTestCase
     {
         self::assertSame(self::TRAIL, do_shortcode('[wpseo_breadcrumb]'));
         self::assertSame('<div class="yoast-breadcrumbs wide">' . self::TRAIL . '</div>', do_blocks('<!-- wp:yoast-seo/breadcrumbs {"className":"wide"} /-->'));
+    }
+
+    public function testThePageNumberIsAStep(): void
+    {
+        self::visit(['p' => self::post(['post_title' => 'Parts', 'post_content' => 'One<!--nextpage-->Two'])->ID, 'page' => 2]);
+
+        self::assertStringEndsWith('<span><a href="https://example.com/parts/">Parts</a></span> » <span class="breadcrumb_last" aria-current="page">Page 2</span></span>', do_shortcode('[wpseo_breadcrumb]'));
     }
 
     public function testInATheme(): void

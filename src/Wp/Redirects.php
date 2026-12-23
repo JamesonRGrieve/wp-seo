@@ -48,6 +48,8 @@ final readonly class Redirects
 
     private static function asked(): string
     {
-        return esc_url_raw(Stored::text($_SERVER['REQUEST_URI'] ?? null));
+        $origin = preg_replace('/^(https?:\/\/[^\/]+).*/', '$1', home_url()) ?? '';
+
+        return esc_url_raw($origin . Stored::text($_SERVER['REQUEST_URI'] ?? null));
     }
 }

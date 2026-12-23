@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace WpSeo\Wp;
 
 use WpSeo\BreadcrumbTrail;
+use WpSeo\Crumb;
+use WpSeo\Kind;
 use WpSeo\Settings;
 use WpSeo\Stored;
 
@@ -29,7 +31,15 @@ final readonly class Breadcrumbs
 
     private function html(): string
     {
-        return wp_kses_post(BreadcrumbTrail::html((new Trail($this->settings, Shown::current()))->crumbs(), $this->settings));
+        $shown = Shown::current();
+        $crumbs = (new Trail($this->settings, $shown))->crumbs();
+        $number = $shown->numbering->number;
+        if ($number > 1 && !$shown->shop && $shown->kind !== Kind::PostsPage) {
+            /* translators: %s: the number of this page of a list. */
+            $crumbs[] = new Crumb(sprintf(__('Page %s', 'wp-seo'), $number));
+        }
+
+        return BreadcrumbTrail::html(array_map(static fn(Crumb $crumb): Crumb => new Crumb(wp_kses_post($crumb->text), $crumb->url), $crumbs), $this->settings);
     }
 
     /** @param array<array-key, mixed> $attributes */

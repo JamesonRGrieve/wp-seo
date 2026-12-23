@@ -22,7 +22,7 @@ final class BreadcrumbTrailTest extends TestCase
             BreadcrumbTrail::html($crumbs, new Settings([])),
         );
         self::assertSame(
-            "You are here:\n<span><span class=\"breadcrumb_last\" aria-current=\"page\"><strong>Mug</strong></span></span>",
+            "\tYou are here:\n<span><span class=\"breadcrumb_last\" aria-current=\"page\"><strong>Mug</strong></span></span>",
             BreadcrumbTrail::html([new Crumb('Mug')], new Settings(['breadcrumbs-boldlast' => true, 'breadcrumbs-prefix' => 'You are here:'])),
         );
         self::assertSame('', BreadcrumbTrail::html([new Crumb('')], new Settings([])));
