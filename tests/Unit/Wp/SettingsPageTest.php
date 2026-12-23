@@ -25,7 +25,7 @@ final class SettingsPageTest extends WordPressTestCase
         wp_set_current_user(0);
         unregister_post_type('event');
         unregister_taxonomy('topic');
-        foreach (['wp_redirect', 'admin_menu', 'admin_post_wp_seo', 'settings_page_wp-seo'] as $hook) {
+        foreach (['wp_redirect', 'admin_menu', 'admin_post_wp_seo', self::hook()] as $hook) {
             remove_all_filters($hook);
         }
     }
@@ -94,10 +94,10 @@ final class SettingsPageTest extends WordPressTestCase
     {
         self::send('more', ['enable_schema' => '', 'deny_search_crawling' => '1', 'enable_xml_sitemap' => '1', 'rssbefore' => '<b>Hi</b><script>x</script>', 'googleverify' => 'code']);
         self::assertSame(['enable_schema' => false, 'deny_search_crawling' => true, 'googleverify' => 'code'], get_option('wpseo'));
-        self::assertSame(['rssbefore' => '<b>Hi</b>x'], get_option('wpseo_titles'));
+        self::assertSame(['rssbefore' => '<b>Hi</b>'], get_option('wpseo_titles'));
 
         self::send('breadcrumbs', ['post_types-post-maintax' => ''], ['post_types-post-maintax' => 'category']);
-        self::assertSame(['post_types-post-maintax' => 0, 'rssbefore' => '<b>Hi</b>x'], get_option('wpseo_titles'));
+        self::assertSame(['post_types-post-maintax' => 0, 'rssbefore' => '<b>Hi</b>'], get_option('wpseo_titles'));
         self::send('site', ['other_social_urls' => ''], ['other_social_urls' => ['https://example.org/one']]);
         self::assertSame(['other_social_urls' => []], get_option('wpseo_social'));
     }
@@ -110,6 +110,12 @@ final class SettingsPageTest extends WordPressTestCase
         self::assertFalse(get_option('wpseo_titles'));
     }
 
+    /** What WordPress calls the page; the first word depends on whether its menu is loaded. */
+    private static function hook(): string
+    {
+        return get_plugin_page_hookname('wp-seo', 'options-general.php') ?: 'none';
+    }
+
     /** @param array<string, mixed> $settings */
     private static function shown(string $tab, array $settings = []): string
     {
@@ -117,7 +123,7 @@ final class SettingsPageTest extends WordPressTestCase
         do_action('admin_menu');
         $_GET['tab'] = $tab;
         ob_start();
-        do_action('settings_page_wp-seo');
+        do_action(self::hook());
 
         return (string) ob_get_clean();
     }

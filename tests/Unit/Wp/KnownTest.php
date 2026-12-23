@@ -82,6 +82,16 @@ final class KnownTest extends WordPressTestCase
         self::assertCount(1, self::facts(['page_id' => self::post(['post_type' => 'page'])->ID, 'paged' => 2])->trail);
     }
 
+    public function testTheSecondPageOfTheShop(): void
+    {
+        register_post_type('product', ['public' => true, 'has_archive' => 'shop']);
+        update_option('woocommerce_shop_page_id', self::post(['post_type' => 'page', 'post_title' => 'Shop'])->ID);
+
+        self::assertCount(2, self::facts(['post_type' => 'product'])->trail);
+        self::assertCount(1, self::facts(['post_type' => 'product', 'paged' => 2])->trail);
+        unregister_post_type('product');
+    }
+
     public function testTheMainImage(): void
     {
         $wide = self::picture();
