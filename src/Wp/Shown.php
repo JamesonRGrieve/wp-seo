@@ -27,6 +27,15 @@ final readonly class Shown
         public Numbering $numbering,
     ) {}
 
+    /** What the visitor asked for, whatever lists the page itself went on to show. */
+    public static function current(): self
+    {
+        /** @var \WP_Query $wp_the_query */
+        global $wp_the_query;
+
+        return self::by($wp_the_query);
+    }
+
     public static function by(\WP_Query $query): self
     {
         $shop = self::shop($query);

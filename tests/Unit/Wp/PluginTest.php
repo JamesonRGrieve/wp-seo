@@ -13,7 +13,7 @@ final class PluginTest extends WordPressTestCase
 {
     protected function tearDown(): void
     {
-        foreach (['init', 'wp_head', 'pre_get_document_title', 'wp_robots', 'woocommerce_open_graph_tags', 'locale', 'admin_notices', 'robots_txt', 'do_parse_request', 'wp_sitemaps_enabled'] as $hook) {
+        foreach (['init', 'wp_head', 'pre_get_document_title', 'wp_robots', 'woocommerce_open_graph_tags', 'locale', 'admin_notices', 'robots_txt', 'do_parse_request', 'wp_sitemaps_enabled', 'template_redirect', 'wp_headers', 'pre_handle_404', 'the_content_feed', 'the_excerpt_rss', 'get_bloginfo_rss', 'post_link_category', 'comment_reply_link', 'loginout', 'register', 'oembed_response_data', 'category_description', 'term_description'] as $hook) {
             remove_all_filters($hook);
         }
     }
@@ -22,6 +22,9 @@ final class PluginTest extends WordPressTestCase
     private static function start(array $query, bool $yoastIsActive = false): void
     {
         remove_all_filters('init');
+        if (\WP_Block_Type_Registry::get_instance()->is_registered('yoast-seo/breadcrumbs')) {
+            unregister_block_type('yoast-seo/breadcrumbs');
+        }
         remove_all_filters('wp_head');
         Plugin::boot($yoastIsActive);
         do_action('init');

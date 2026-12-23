@@ -45,6 +45,12 @@ final class Plugin
             add_filter('woocommerce_open_graph_tags', self::withoutType(...));
         }
         add_filter('wp_robots', $this->robots(...), PHP_INT_MAX - 10);
+        add_filter('category_description', 'do_shortcode');
+        add_filter('term_description', 'do_shortcode');
+        (new Breadcrumbs($this->settings))->register();
+        (new Feeds($this->settings))->register();
+        (new Links($this->settings))->register();
+        (new Redirects($this->settings))->register();
         $sitemap = $this->settings->flag('enable_xml_sitemap') ? Sitemaps::indexAddress() : '';
         if ($sitemap !== '') {
             (new Sitemaps($this->settings))->register();
@@ -90,17 +96,9 @@ final class Plugin
         ));
     }
 
-    private static function shown(): Shown
-    {
-        /** @var \WP_Query $wp_the_query */
-        global $wp_the_query;
-
-        return Shown::by($wp_the_query);
-    }
-
     private function page(): Page
     {
-        return $this->page ??= (new CurrentPage($this->settings, self::shown()))->page();
+        return $this->page ??= (new CurrentPage($this->settings, Shown::current()))->page();
     }
 
     private function title(string $title): string
@@ -136,7 +134,7 @@ final class Plugin
             echo self::html($tag), "\n";
         }
         if ($this->settings->flag('enable_schema')) {
-            $graph = (new Schema((new Known($this->settings, self::shown()))->facts($this->page())))->graph();
+            $graph = (new Schema((new Known($this->settings, Shown::current()))->facts($this->page())))->graph();
             // JSON_HEX_TAG: a "</script>" in somebody's text can't end the script.
             wp_print_inline_script_tag((string) wp_json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG), ['type' => 'application/ld+json']);
         }

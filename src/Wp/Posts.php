@@ -21,7 +21,7 @@ final class Posts
         /** @var \wpdb $wpdb */
         global $wpdb;
 
-        return Stored::number($wpdb->get_var($wpdb->prepare('SELECT COUNT(*) ' . self::PUBLIC, $wpdb->posts, $wpdb->posts, $type)));
+        return Stored::number($wpdb->get_var(Stored::text($wpdb->prepare('SELECT COUNT(*) ' . self::PUBLIC, $wpdb->posts, $wpdb->posts, $type))));
     }
 
     /** @return list<\WP_Post> the longest unchanged first */
@@ -29,7 +29,7 @@ final class Posts
     {
         /** @var \wpdb $wpdb */
         global $wpdb;
-        $ids = array_map(Stored::number(...), $wpdb->get_col($wpdb->prepare('SELECT p.ID ' . self::PUBLIC . ' ORDER BY p.post_modified, p.ID LIMIT %d OFFSET %d', $wpdb->posts, $wpdb->posts, $type, $count, $offset)));
+        $ids = array_map(Stored::number(...), $wpdb->get_col(Stored::text($wpdb->prepare('SELECT p.ID ' . self::PUBLIC . ' ORDER BY p.post_modified, p.ID LIMIT %d OFFSET %d', $wpdb->posts, $wpdb->posts, $type, $count, $offset))));
 
         return $ids === [] ? [] : array_values(get_posts(['post_type' => $type, 'post_status' => ['publish', 'inherit'], 'post__in' => $ids, 'orderby' => 'post__in', 'numberposts' => -1]));
     }
@@ -39,7 +39,7 @@ final class Posts
     {
         /** @var \wpdb $wpdb */
         global $wpdb;
-        $gmt = Stored::text($wpdb->get_var($wpdb->prepare("SELECT MAX(post_modified_gmt) FROM %i WHERE post_type = %s AND post_status IN ('publish', 'inherit')", $wpdb->posts, $type)));
+        $gmt = Stored::text($wpdb->get_var(Stored::text($wpdb->prepare("SELECT MAX(post_modified_gmt) FROM %i WHERE post_type = %s AND post_status IN ('publish', 'inherit')", $wpdb->posts, $type))));
 
         return self::moment($gmt);
     }
@@ -49,7 +49,7 @@ final class Posts
     {
         /** @var \wpdb $wpdb */
         global $wpdb;
-        $rows = $wpdb->get_results($wpdb->prepare(
+        $rows = $wpdb->get_results(Stored::text($wpdb->prepare(
             "SELECT t.term_id AS term, MAX(p.post_modified_gmt) AS modified FROM %i AS t
             INNER JOIN %i AS r ON r.term_taxonomy_id = t.term_taxonomy_id INNER JOIN %i AS p ON p.ID = r.object_id
             WHERE t.taxonomy = %s AND p.post_status IN ('publish', 'inherit') AND p.post_password = '' GROUP BY t.term_id",
@@ -57,7 +57,7 @@ final class Posts
             $wpdb->term_relationships,
             $wpdb->posts,
             $taxonomy,
-        ), ARRAY_A);
+        )), 'ARRAY_A');
         $dates = [];
         foreach (array_map(Stored::list(...), Stored::list($rows)) as $row) {
             $dates[Stored::number($row['term'] ?? null)] = self::moment(Stored::text($row['modified'] ?? null));

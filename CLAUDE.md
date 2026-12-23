@@ -14,6 +14,8 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
   `Schema` turns it into pieces in Yoast's order.
 - `Sitemaps` answers at Yoast's addresses by reading the request itself: no rewrite rules, no cache. Each
   `SitemapSource` lists one kind of content; `templates/nothing.php` is the empty page WordPress loads after it.
+- `Redirects`, `Feeds`, `Links` and `Breadcrumbs` in `src/Wp/` are what Yoast does outside the head of a page.
+  `src/functions.php` holds the function themes call for breadcrumbs.
 - `tests/bootstrap.php` starts a real WordPress 7.2 on a temporary SQLite database for the tests in `tests/Unit/Wp/`.
 - `tools/ci.sh` — the gate, on a build runner lane or GitHub Actions, never on the desktop. `tools/ratchet.py` and
   `tools/test_ratchet.py` are shared, byte-identical; change them in opnsense-alloy first.
