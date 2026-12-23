@@ -7,6 +7,7 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
 
 - `src/` outside `Wp/` — logic without WordPress, all unit-tested. `src/Wp/` — the WordPress side (not started).
 - `Settings` reads Yoast's options under Yoast's own names; `Phrases` holds the translatable words of its defaults.
+- `Page` is what one page's head says, `Head` turns it into tags in Yoast's order.
 - `tools/ci.sh` — the gate, on a build runner lane or GitHub Actions, never on the desktop. `tools/ratchet.py` and
   `tools/test_ratchet.py` are shared, byte-identical; change them in opnsense-alloy first.
 
