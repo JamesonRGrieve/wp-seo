@@ -47,8 +47,8 @@ final readonly class Form
                 continue;
             }
             $values[$field->name] = $value = self::clean($field, $posted[$field->name]);
-            if (str_ends_with($field->name, '-image') && $value !== ($this->stored)($field->name)) {
-                $values["{$field->name}-id"] = (string) (attachment_url_to_postid($value) ?: '');
+            if ($field->pictureId !== '' && $value !== ($this->stored)($field->name)) {
+                $values[$field->pictureId] = (string) (attachment_url_to_postid($value) ?: '');
             }
         }
 
@@ -62,9 +62,17 @@ final readonly class Form
 
         return match ($field->input) {
             Input::Line, Input::Lines => wp_strip_all_tags(wp_pre_kses_less_than(wp_check_invalid_utf8($text)), true),
-            Input::Address => preg_match('~^(https?://|/)~i', $text) === 1 ? sanitize_url($text, ['http', 'https']) : '',
+            Input::Markup => trim(wp_kses_post($text)),
+            Input::Address => self::address($text),
+            Input::Addresses => implode("\n", array_filter(array_map(self::address(...), preg_split('/\s+/', $text) ?: []))),
+            Input::Switch => $text === '1' ? '1' : '',
             Input::Choice, Input::Choices => $field->choice(Stored::texts((array) $value)),
         };
+    }
+
+    private static function address(string $text): string
+    {
+        return preg_match('~^(https?://|/)~i', $text) === 1 ? sanitize_url($text, ['http', 'https']) : '';
     }
 
     private function row(Field $field): string
@@ -88,7 +96,8 @@ final readonly class Form
             Input::Line => sprintf('<input type="text" class="large-text" %s value="%s" placeholder="%s">', $named, esc_attr($value), esc_attr($field->placeholder)),
             // Not type="url": browsers refuse an address on this site that starts with "/".
             Input::Address => sprintf('<input type="text" inputmode="url" class="large-text code" %s value="%s" placeholder="https://">', $named, esc_attr($value)),
-            Input::Lines => sprintf('<textarea rows="3" class="large-text" %s placeholder="%s">%s</textarea>', $named, esc_attr($field->placeholder), esc_textarea($value)),
+            Input::Switch => sprintf('<input type="hidden" name="%s" value=""><input type="checkbox" %s value="1"%s>', esc_attr($name), $named, checked($value, '1', false)),
+            Input::Lines, Input::Markup, Input::Addresses => sprintf('<textarea rows="3" class="large-text" %s placeholder="%s">%s</textarea>', $named, esc_attr($field->placeholder), esc_textarea($value)),
             Input::Choice => sprintf('<select %s>%s</select>', $named, self::options($field, $value)),
             Input::Choices => self::boxes($field, "{$name}[]", explode(',', $value)),
         };

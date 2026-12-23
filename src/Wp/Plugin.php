@@ -53,6 +53,7 @@ final class Plugin
         (new Feeds($this->settings))->register();
         (new Links($this->settings))->register();
         (new Redirects($this->settings))->register();
+        (new SettingsPage($this->settings))->register();
         $sitemap = $this->settings->flag('enable_xml_sitemap') ? Sitemaps::indexAddress() : '';
         if ($sitemap !== '') {
             (new Sitemaps($this->settings))->register();

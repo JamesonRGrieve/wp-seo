@@ -17,6 +17,7 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
 - `Redirects`, `Feeds`, `Links` and `Breadcrumbs` in `src/Wp/` are what Yoast does outside the head of a page.
   `src/functions.php` holds the function themes call for breadcrumbs.
 - `Editing` puts Yoast's fields on WordPress's editing screens: `FieldList` says which, `Form` prints and reads them.
+- `SettingsPage` changes Yoast's options, one tab at a time and only what was changed; `SettingList` says what is on each tab.
 - `Handover` marks Yoast's copies as outdated on the way back to Yoast, so it shows what was edited meanwhile.
 - `tests/bootstrap.php` starts a real WordPress 7.2 on a temporary SQLite database for the tests in `tests/Unit/Wp/`.
 - `tools/ci.sh` — the gate, on a build runner lane or GitHub Actions, never on the desktop. `tools/ratchet.py` and

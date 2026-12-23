@@ -12,6 +12,7 @@ final readonly class Field
     /**
      * @param array<array-key, string> $options     what can be chosen, by the value that is stored; '' is the default
      * @param string                   $placeholder what holds while the field is empty
+     * @param string                   $pictureId   for the address of a picture: where Yoast keeps the number of the upload
      */
     public function __construct(
         public string $name,
@@ -20,6 +21,7 @@ final readonly class Field
         public array $options = [],
         public string $placeholder = '',
         public string $hint = '',
+        public string $pictureId = '',
     ) {}
 
     /**

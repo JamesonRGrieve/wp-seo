@@ -10,7 +10,7 @@ namespace WpSeo;
 final readonly class Settings
 {
     /** Yoast's list. It has "less than" and "greater than" swapped, and a site's titles depend on that. */
-    private const SEPARATORS = [
+    public const SEPARATORS = [
         'sc-dash' => '-', 'sc-ndash' => '–', 'sc-mdash' => '—', 'sc-colon' => ':', 'sc-middot' => '·', 'sc-bull' => '•', 'sc-star' => '*',
         'sc-smstar' => '⋆', 'sc-pipe' => '|', 'sc-tilde' => '~', 'sc-laquo' => '«', 'sc-raquo' => '»', 'sc-lt' => '>', 'sc-gt' => '<',
     ];

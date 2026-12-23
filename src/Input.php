@@ -12,6 +12,9 @@ enum Input
     case Line;
     case Lines;
     case Address;
+    case Addresses; // one on each line
+    case Markup;
+    case Switch;
     case Choice;
     case Choices;
 }
