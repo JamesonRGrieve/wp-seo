@@ -24,6 +24,7 @@ final readonly class SettingList
             'other' => __('Other pages', 'wp-seo'),
             'breadcrumbs' => __('Breadcrumbs', 'wp-seo'),
             'cleanup' => __('Clean-up', 'wp-seo'),
+            'ai' => __('AI tools', 'wp-seo'),
             'more' => __('More', 'wp-seo'),
         ];
     }
@@ -37,6 +38,7 @@ final readonly class SettingList
             'other' => self::other(),
             'breadcrumbs' => self::breadcrumbs(),
             'cleanup' => self::cleanup(),
+            'ai' => self::ai(),
             'more' => self::more(),
             default => self::site(),
         };
@@ -265,6 +267,31 @@ final readonly class SettingList
                     'clean_permalinks' => __('Take away what a page does not use', 'wp-seo'),
                 ]),
                 new Field('clean_permalinks_extra_variables', __('Names that may stay', 'wp-seo'), hint: __('Separated by commas. Shops and other plugins may need theirs, such as "key" for WooCommerce orders.', 'wp-seo')),
+            ],
+        ];
+    }
+
+    /** @return array<string, list<Field>> */
+    private static function ai(): array
+    {
+        $pages = [];
+        foreach (get_pages() ?: [] as $page) {
+            $pages[$page->ID] = $page->post_title !== '' ? $page->post_title : "#{$page->ID}";
+        }
+        $page = static fn(string $name, string $label): Field => new Field($name, $label, Input::Choice, ['' => __('None', 'wp-seo')] + $pages);
+
+        return [
+            __('Summary of the site, at /llms.txt', 'wp-seo') => [
+                new Field('enable_llms_txt', __('Offer it', 'wp-seo'), Input::Switch),
+                new Field('llms_txt_selection_mode', __('Which pages are in it', 'wp-seo'), Input::Choice, ['auto' => __('Those that changed last', 'wp-seo'), 'manual' => __('The ones chosen below', 'wp-seo')]),
+            ],
+            __('Chosen pages', 'wp-seo') => [
+                $page('about_us_page', __('About us', 'wp-seo')),
+                $page('contact_page', __('Contact', 'wp-seo')),
+                $page('terms_page', __('Terms', 'wp-seo')),
+                $page('privacy_policy_page', __('Privacy', 'wp-seo')),
+                $page('shop_page', __('Shop', 'wp-seo')),
+                new Field('other_included_pages', __('Other pages', 'wp-seo'), Input::Choices, $pages),
             ],
         ];
     }

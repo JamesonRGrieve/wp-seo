@@ -8,6 +8,7 @@ namespace WpSeo\Tests\Unit\Wp;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use WpSeo\Settings;
+use WpSeo\Stored;
 use WpSeo\Wp\SettingsPage;
 
 final class SettingsPageTest extends WordPressTestCase
@@ -66,6 +67,7 @@ final class SettingsPageTest extends WordPressTestCase
         yield 'other' => ['other', ['title-home-wpseo', 'open_graph_frontpage_image', 'disable-author', 'title-404-wpseo']];
         yield 'breadcrumbs' => ['breadcrumbs', ['breadcrumbs-sep', 'post_types-post-maintax', 'taxonomy-topic-ptparent']];
         yield 'cleanup' => ['cleanup', ['remove_shortlinks', 'remove_feed_search', 'search_character_limit', 'stripcategorybase']];
+        yield 'ai' => ['ai', ['enable_llms_txt', 'llms_txt_selection_mode', 'about_us_page', 'other_included_pages']];
         yield 'more' => ['more', ['enable_schema', 'rssafter', 'deny_adsbot_crawling', 'googleverify']];
     }
 
@@ -109,6 +111,26 @@ final class SettingsPageTest extends WordPressTestCase
 
         self::assertEquals(['search_character_limit' => 40, 'remove_generator' => true], get_option('wpseo'));
         self::assertSame(['stripcategorybase' => true], get_option('wpseo_titles'));
+    }
+
+    public function testPagesForTheSummary(): void
+    {
+        $about = self::post(['post_title' => 'About us', 'post_type' => 'page'])->ID;
+        $nameless = self::post(['post_title' => '', 'post_content' => 'Words', 'post_type' => 'page'])->ID;
+        $before = ['contact_page' => $about, 'shop_page' => 999999, 'other_included_pages' => [999999, $about]];
+        $html = self::shown('ai', $before);
+        self::assertStringContainsString("<option value=\"{$about}\" selected='selected'>About us</option>", $html);
+        self::assertStringContainsString("> #{$nameless}</label>", $html);
+
+        self::send('ai', ['contact_page' => (string) $about, 'shop_page' => '', 'other_included_pages' => ['', (string) $about]], $before);
+        self::assertFalse(get_option('wpseo_llmstxt'));
+
+        self::send('ai', ['enable_llms_txt' => '1', 'llms_txt_selection_mode' => 'manual', 'about_us_page' => (string) $about, 'contact_page' => '', 'other_included_pages' => ['', (string) $nameless]], $before);
+        self::assertEquals(['llms_txt_selection_mode' => 'manual', 'about_us_page' => $about, 'contact_page' => 0, 'other_included_pages' => [$nameless]], get_option('wpseo_llmstxt'));
+        self::assertSame(['enable_llms_txt' => true], get_option('wpseo'));
+
+        self::send('ai', ['other_included_pages' => ['']], $before);
+        self::assertSame([], Stored::list(get_option('wpseo_llmstxt'))['other_included_pages'] ?? null);
     }
 
     public function testOnlySomeoneWhoManagesTheSite(): void

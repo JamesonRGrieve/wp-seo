@@ -8,7 +8,6 @@ namespace WpSeo\Wp;
 
 use WpSeo\Settings;
 use WpSeo\SitemapXml;
-use WpSeo\Stored;
 
 /**
  * Answers for the sitemaps at the addresses Yoast gave them. It reads the address itself, so there are no rewrite rules
@@ -40,7 +39,7 @@ final readonly class Sitemaps
     /** Says whether WordPress should look for a page at this address. */
     private function handle(bool $parse): bool
     {
-        $path = self::path();
+        $path = Answer::path();
         $elsewhere = self::elsewhere($path);
         $xml = $elsewhere === '' ? $this->xml($path) : '';
         if ($xml === null) {
@@ -49,24 +48,11 @@ final readonly class Sitemaps
         if ($elsewhere !== '') {
             wp_safe_redirect(home_url($elsewhere), 301, 'WP SEO');
         }
-        add_filter('wp_headers', static fn(array $headers): array => ['Content-Type' => 'text/xml; charset=UTF-8', 'X-Robots-Tag' => 'noindex, follow'] + $headers);
-        // Without a theme, nothing that replaces templates, such as WooCommerce's "coming soon" page, gets into the answer.
-        add_filter('wp_using_themes', '__return_false');
-        add_action('wp', static function () use ($xml): void {
-            echo $xml;
-        }, PHP_INT_MAX);
+        Answer::with($xml, ['Content-Type' => 'text/xml; charset=UTF-8', 'X-Robots-Tag' => 'noindex, follow']);
 
         return false;
     }
 
-    /** What was asked for, seen from the home page. */
-    private static function path(): string
-    {
-        $path = Stored::text(wp_parse_url(Stored::text($_SERVER['REQUEST_URI'] ?? null), PHP_URL_PATH));
-        $home = rtrim(Stored::text(wp_parse_url(home_url(), PHP_URL_PATH)), '/');
-
-        return str_starts_with($path, "{$home}/") ? substr($path, strlen($home)) : '';
-    }
 
     /** Where an old, a guessed or WordPress's own address of a sitemap leads now. */
     private static function elsewhere(string $path): string

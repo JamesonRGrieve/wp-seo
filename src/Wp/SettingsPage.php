@@ -16,7 +16,7 @@ final readonly class SettingsPage
 {
     private const GENERAL = [
         'enable_xml_sitemap', 'enable_schema', 'enable_enhanced_slack_sharing', 'disableadvanced_meta', 'redirect_search_pretty_urls',
-        'googleverify', 'msverify', 'yandexverify', 'baiduverify', 'ahrefsverify',
+        'enable_llms_txt', 'googleverify', 'msverify', 'yandexverify', 'baiduverify', 'ahrefsverify',
     ];
     private const SOCIAL = ['facebook_site', 'twitter_site', 'other_social_urls', 'og_default_image', 'og_default_image_id', 'opengraph', 'twitter', 'pinterestverify'];
 
@@ -90,6 +90,9 @@ final readonly class SettingsPage
         return match (true) {
             $field->input === Input::Switch => $this->settings->flag($name) ? '1' : '',
             $field->input === Input::Addresses => implode("\n", $this->settings->texts($name)),
+            // In the order of the form, and without pages that are gone, so that saving something else leaves the setting alone.
+            $field->input === Input::Choices => implode(',', array_intersect(array_map(strval(...), array_keys($field->options)), $this->settings->texts($name))),
+            in_array($name, ModelText::CHOSEN, true) => isset($field->options[$this->settings->id($name)]) ? (string) $this->settings->id($name) : '',
             str_starts_with($name, 'title-') => $this->settings->title($name),
             default => $this->settings->text($name),
         };
@@ -98,14 +101,15 @@ final readonly class SettingsPage
     /**
      * As Yoast stores it.
      *
-     * @return list<string>|bool|int|string
+     * @return list<int|string>|bool|int|string
      */
     private static function typed(?Field $field, string $name, string $value): array|bool|int|string
     {
         return match (true) {
-            $field === null, $name === 'company_or_person_user_id', $name === 'search_character_limit' => (int) $value, // also the number of an upload
+            $field === null, $name === 'company_or_person_user_id', $name === 'search_character_limit', in_array($name, ModelText::CHOSEN, true) => (int) $value, // also the number of an upload
             $field->input === Input::Switch => $value === '1',
             $field->input === Input::Addresses => $value === '' ? [] : explode("\n", $value),
+            $field->input === Input::Choices => $value === '' ? [] : array_map(intval(...), explode(',', $value)),
             $value === '' && preg_match('/-(?:maintax|ptparent)$/', $name) === 1 => 0,
             default => $value,
         };
@@ -116,6 +120,7 @@ final readonly class SettingsPage
         return match (true) {
             in_array($name, self::GENERAL, true), preg_match('/^(?:clean|deny|remove|search)_/', $name) === 1 => 'wpseo',
             in_array($name, self::SOCIAL, true) => 'wpseo_social',
+            in_array($name, [...ModelText::CHOSEN, 'llms_txt_selection_mode', 'other_included_pages'], true) => 'wpseo_llmstxt',
             default => 'wpseo_titles',
         };
     }

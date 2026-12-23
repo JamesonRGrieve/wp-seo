@@ -15,7 +15,7 @@ final readonly class Settings
         'sc-smstar' => '⋆', 'sc-pipe' => '|', 'sc-tilde' => '~', 'sc-laquo' => '«', 'sc-raquo' => '»', 'sc-lt' => '>', 'sc-gt' => '<',
     ];
 
-    /** @param array<array-key, mixed> $stored the options wpseo, wpseo_titles and wpseo_social together, as their names don't overlap */
+    /** @param array<array-key, mixed> $stored the options wpseo, wpseo_titles, wpseo_social and wpseo_llmstxt together, as their names don't overlap */
     public function __construct(private array $stored, private Phrases $phrases = new Phrases()) {}
 
     public function text(string $name): string
@@ -73,6 +73,7 @@ final readonly class Settings
             'breadcrumbs-sep' => '»',
             'search_character_limit' => '50',
             'company_or_person' => 'company',
+            'llms_txt_selection_mode' => 'auto',
             'twitter_card_type' => 'summary_large_image',
             'schema-article-type-post' => 'Article',
             default => $this->defaultOfType($name),
@@ -99,7 +100,7 @@ final readonly class Settings
     {
         return str_starts_with($name, 'display-metabox-') || in_array($name, [
             'disableadvanced_meta', 'noindex-author-noposts-wpseo', 'noindex-archive-wpseo', 'noindex-tax-post_format', 'disable-attachment',
-            'breadcrumbs-enable', 'breadcrumbs-display-blog-page', 'opengraph', 'twitter', 'enable_xml_sitemap', 'enable_schema',
+            'breadcrumbs-enable', 'breadcrumbs-display-blog-page', 'opengraph', 'twitter', 'enable_xml_sitemap', 'enable_schema', 'enable_cornerstone_content',
             'enable_enhanced_slack_sharing', // the "Written by" labels
         ], true);
     }

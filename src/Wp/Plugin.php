@@ -67,6 +67,9 @@ final class Plugin
         if ($sitemap !== '') {
             (new Sitemaps($this->settings))->register();
         }
+        if ($this->settings->flag('enable_llms_txt')) {
+            (new ModelText($this->settings))->register();
+        }
         add_filter('robots_txt', fn(string $robots): string => RobotsTxt::extended($robots, $this->settings, $sitemap), 99999);
     }
 
@@ -85,7 +88,7 @@ final class Plugin
     private static function settings(): Settings
     {
         $stored = [];
-        foreach (['wpseo', 'wpseo_titles', 'wpseo_social'] as $option) {
+        foreach (['wpseo', 'wpseo_titles', 'wpseo_social', 'wpseo_llmstxt'] as $option) {
             $stored += (array) get_option($option, []);
         }
 

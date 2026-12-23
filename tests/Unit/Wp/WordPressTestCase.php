@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class WordPressTestCase extends TestCase
 {
-    private const OPTIONS = ['show_on_front', 'page_on_front', 'page_for_posts', 'woocommerce_shop_page_id', 'wpseo', 'wpseo_titles', 'wpseo_social', 'wpseo_taxonomy_meta'];
+    private const OPTIONS = ['show_on_front', 'page_on_front', 'page_for_posts', 'woocommerce_shop_page_id', 'wpseo', 'wpseo_titles', 'wpseo_social', 'wpseo_llmstxt', 'wpseo_taxonomy_meta'];
 
     protected function setUp(): void
     {
