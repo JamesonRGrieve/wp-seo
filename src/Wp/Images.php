@@ -103,7 +103,7 @@ final readonly class Images
         return self::plain(is_string($url) ? $url : $fields->xImage);
     }
 
-    private function chosen(Fields $fields): ?Image
+    public function chosen(Fields $fields): ?Image
     {
         return self::upload($fields->socialImageId) ?? self::plain($fields->socialImage);
     }

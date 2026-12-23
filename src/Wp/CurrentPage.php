@@ -105,9 +105,18 @@ final readonly class CurrentPage
     {
         $type = $kind === Kind::PostTypeArchive ? Stored::firstText($this->query->get('post_type')) : '';
 
+        $settings = $this->settings;
+        $fields = $kind !== Kind::LatestPosts ? new Fields() : new Fields(
+            socialTitle: $settings->text('open_graph_frontpage_title'),
+            socialDescription: $settings->text('open_graph_frontpage_desc'),
+            socialImage: $settings->text('open_graph_frontpage_image'),
+            socialImageId: $settings->id('open_graph_frontpage_image_id'),
+        );
+
         return new Subject(
             $kind,
             $type,
+            $fields,
             url: match ($kind) {
                 Kind::LatestPosts => home_url('/'),
                 Kind::PostTypeArchive => (string) get_post_type_archive_link($type),
@@ -116,7 +125,7 @@ final readonly class CurrentPage
                 default => '',
             },
             numbering: $numbering,
-            image: $this->images->fallback(),
+            image: $this->images->chosen($fields) ?? $this->images->fallback(),
         );
     }
 

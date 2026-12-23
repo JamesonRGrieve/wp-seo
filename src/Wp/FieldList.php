@@ -30,7 +30,7 @@ final readonly class FieldList
 
         return array_filter([
             __('Search results', 'wp-seo') => [...$this->search($type, 'metadesc'), ...self::mainTerms($post)],
-            __('Sharing', 'wp-seo') => $this->sharing($type),
+            __('Sharing', 'wp-seo') => $this->sharing(),
             __('Advanced', 'wp-seo') => $this->advanced([
                 $this->index('meta-robots-noindex', $type, '1', '2'),
                 new Field('meta-robots-nofollow', __('Links on this page', 'wp-seo'), Input::Choice, [
@@ -53,7 +53,7 @@ final readonly class FieldList
     {
         return array_filter([
             __('Search results', 'wp-seo') => $this->search("tax-{$taxonomy}", 'desc'),
-            __('Sharing', 'wp-seo') => $this->sharing("tax-{$taxonomy}"),
+            __('Sharing', 'wp-seo') => $this->sharing(),
             __('Advanced', 'wp-seo') => $this->advanced([$this->index('noindex', "tax-{$taxonomy}", 'noindex', 'index')]),
         ]);
     }
@@ -85,16 +85,15 @@ final readonly class FieldList
     }
 
     /** @return list<Field> */
-    private function sharing(string $of): array
+    private function sharing(): array
     {
         $fields = [];
         foreach (['opengraph' => __('Social media', 'wp-seo'), 'twitter' => __('X', 'wp-seo')] as $network => $name) {
             if (!$this->settings->flag($network)) {
                 continue;
             }
-            $social = $network === 'opengraph';
-            $fields[] = new Field("{$network}-title", $name . ': ' . __('title', 'wp-seo'), placeholder: $social ? $this->settings->text("social-title-{$of}") : '');
-            $fields[] = new Field("{$network}-description", $name . ': ' . __('description', 'wp-seo'), Input::Lines, placeholder: $social ? $this->settings->text("social-description-{$of}") : '');
+            $fields[] = new Field("{$network}-title", $name . ': ' . __('title', 'wp-seo'), hint: __('Left empty, the title and description above are used.', 'wp-seo'));
+            $fields[] = new Field("{$network}-description", $name . ': ' . __('description', 'wp-seo'), Input::Lines);
             $fields[] = new Field("{$network}-image", $name . ': ' . __('picture', 'wp-seo'), Input::Address, hint: __('The address of a picture. In the media library: "Copy URL to clipboard".', 'wp-seo'));
         }
 

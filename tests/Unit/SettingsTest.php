@@ -48,11 +48,6 @@ final class SettingsTest extends TestCase
     {
         yield 'home' => ['title-home-wpseo', '%%sitename%% %%page%% %%sep%% %%sitedesc%%'];
         yield 'archive of a post type' => ['title-ptarchive-event', '%%pt_plural%% Archive %%page%% %%sep%% %%sitename%%'];
-        yield 'social title of a post type' => ['social-title-page', '%%title%%'];
-        yield 'social title of an archive' => ['social-title-ptarchive-event', '%%pt_plural%% Archive'];
-        yield 'social title of a taxonomy' => ['social-title-tax-category', '%%term_title%% Archives'];
-        yield 'social title of an author' => ['social-title-author-wpseo', '%%name%%'];
-        yield 'social title of a date' => ['social-title-archive-wpseo', '%%date%%'];
         yield 'social title of the front page' => ['open_graph_frontpage_title', '%%sitename%%'];
         yield 'credit in the feed' => ['rssafter', 'The post %%POSTLINK%% appeared first on %%BLOGLINK%%.'];
         yield 'breadcrumb home' => ['breadcrumbs-home', 'Home'];

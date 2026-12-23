@@ -87,6 +87,15 @@ final class CurrentPageTest extends WordPressTestCase
         self::assertSame([Kind::LatestPosts, 'https://example.com/', 'https://example.com/page/2/'], [$page->kind, $page->canonical, $page->next]);
     }
 
+    public function testLatestPostsAreSharedAsTheSettingsSay(): void
+    {
+        self::visit([]);
+        $page = self::page(['open_graph_frontpage_desc' => 'About %%sitename%%', 'open_graph_frontpage_image_id' => self::picture()]);
+
+        self::assertSame(['Sample Roastery', 'About Sample Roastery'], [$page->socialTitle, $page->socialDescription]);
+        self::assertStringEndsWith('/wide.png', $page->image->url ?? '');
+    }
+
     public function testATerm(): void
     {
         $beans = self::term('Beans', description: 'All beans.');
