@@ -1,0 +1,17 @@
+# wp-seo — Agent Operating Guide
+
+AGPL-3.0-or-later WordPress plugin that takes over from Yoast SEO: same output, from the settings and per-page fields
+Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
+
+## Layout
+
+- `src/` outside `Wp/` — logic without WordPress, all unit-tested. `src/Wp/` — the WordPress side (not started).
+- `tools/ci.sh` — the gate, on a build runner lane or GitHub Actions, never on the desktop. `tools/ratchet.py` and
+  `tools/test_ratchet.py` are shared, byte-identical; change them in opnsense-alloy first.
+
+## Rules
+
+- "The same as Yoast" is what builder-tooling `wordpress-seo-compare/` recorded or what Yoast's source does, never memory.
+- Work everything out when the page is asked for. Yoast's stored copies go stale; ours must not exist.
+- Yoast's data is read, never changed or deleted: going back must stay possible.
+- Version stays 0.0.1 until a public release.

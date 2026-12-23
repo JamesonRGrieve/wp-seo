@@ -1,0 +1,48 @@
+{
+    "name": "jamesonrgrieve/wp-seo",
+    "description": "Titles, descriptions, social tags, structured data and sitemaps, read from the settings Yoast SEO left behind.",
+    "type": "wordpress-plugin",
+    "license": "AGPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Jameson Grieve"
+        }
+    ],
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.0",
+        "shipmonk/dead-code-detector": "^0.13",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "vimeo/psalm": "^6.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "WpSeo\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WpSeo\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.27"
+        },
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "git config core.hooksPath .githooks"
+        ]
+    }
+}
