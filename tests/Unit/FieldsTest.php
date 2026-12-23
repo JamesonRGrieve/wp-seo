@@ -22,9 +22,20 @@ final class FieldsTest extends TestCase
         ]);
 
         self::assertEquals(new Fields(
-            'Written title %%sep%% %%sitename%%', 'Written.', 'https://example.com/original/', 'Short',
-            'OG', 'OG text', 'https://example.com/a.png', 7, 'X', 'X text', 'https://example.com/b.png', 8,
-            pageType: 'AboutPage', articleType: 'BlogPosting',
+            'Written title %%sep%% %%sitename%%',
+            'Written.',
+            'https://example.com/original/',
+            'Short',
+            'OG',
+            'OG text',
+            'https://example.com/a.png',
+            7,
+            'X',
+            'X text',
+            'https://example.com/b.png',
+            8,
+            pageType: 'AboutPage',
+            articleType: 'BlogPosting',
         ), $fields);
     }
 
