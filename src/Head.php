@@ -49,10 +49,10 @@ final readonly class Head
         return array_values(array_filter($tags, static fn(Tag $tag): bool => $tag->value !== ''));
     }
 
-    /** @return list<Tag> only for a page that search engines may show */
+    /** @return list<Tag> only for a page that search engines may show; only the first is readable in every alphabet, as with Yoast */
     private function addresses(Page $page): array
     {
-        return [Tag::link('canonical', $page->canonical), Tag::link('prev', $page->previous), Tag::link('next', $page->next)];
+        return [Tag::link('canonical', urldecode($page->canonical)), Tag::link('prev', $page->previous), Tag::link('next', $page->next)];
     }
 
     /** @return list<Tag> */

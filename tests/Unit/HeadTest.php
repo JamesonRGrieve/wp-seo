@@ -102,6 +102,14 @@ final class HeadTest extends TestCase
         self::assertContains('property og:url = https://example.com/kept-out/', $tags);
     }
 
+    public function testAnAddressOutsideTheLatinAlphabet(): void
+    {
+        $tags = self::printed(new Page(Kind::Single, canonical: self::SITE . '/%d1%87%d0%b0%d0%b9/', next: self::SITE . '/%d1%87%d0%b0%d0%b9/2/'));
+
+        self::assertContains('link canonical = https://example.com/чай/', $tags);
+        self::assertContains('link next = https://example.com/%d1%87%d0%b0%d0%b9/2/', $tags);
+    }
+
     public function testACanonicalElsewhereIsAlsoTheSharedAddress(): void
     {
         $page = ['url' => self::SITE . '/here/', 'canonical' => self::SITE . '/original/', 'written' => self::SITE . '/original/'];
