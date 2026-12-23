@@ -95,7 +95,7 @@ final class KnownTest extends WordPressTestCase
 
     public function testACompany(): void
     {
-        self::assertNull(self::facts([])->site->company, 'without a logo');
+        self::assertNull(self::facts([], ['company_name' => 'Roastery Ltd'])->site->company, 'without a logo');
         update_option('site_logo', self::picture('logo'));
         $company = self::facts([])->site->company;
         self::assertSame(['Sample Roastery', self::UPLOADS . 'logo.png', 'Sample Roastery', []], [$company?->name, $company?->logo->url, $company?->logo->caption, $company?->links]);

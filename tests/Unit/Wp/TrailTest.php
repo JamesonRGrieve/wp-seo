@@ -61,7 +61,7 @@ final class TrailTest extends WordPressTestCase
         self::assertSame('Home /', self::trail([]));
         update_option('show_on_front', 'page');
         update_option('page_on_front', $about->ID);
-        self::assertSame('Home /', self::trail([]));
+        self::assertSame('Start /', self::trail([], ['breadcrumbs-home' => 'Start']));
         self::assertSame('About us /', self::trail([], ['breadcrumbs-home' => '']));
     }
 

@@ -25,7 +25,7 @@ final class SchemaTest extends TestCase
     private const HOME = 'https://example.com/';
     private const POST = 'https://example.com/a-plain-post/';
 
-    /** @return array<string, mixed> each piece by its type */
+    /** @return array<array-key, mixed> each piece by its id */
     private static function graph(Facts $facts): array
     {
         return array_column((new Schema($facts))->graph(), null, '@id');

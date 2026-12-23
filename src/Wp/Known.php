@@ -125,8 +125,8 @@ final readonly class Known
         $fields = CurrentPage::fields($post);
         $default = "schema-article-type-{$post->post_type}";
         $title = get_the_title($post);
-        $blocks = self::blocks(parse_blocks($post->post_content));
-        $questions = $blocks['yoast/faq-block'] ?? null;
+        $blocks = parse_blocks($post->post_content);
+        $questions = self::blocks($blocks, 'yoast/faq-block');
         $picture = static fn(string $address): Image => Images::whole($address);
 
         return new Entry(
@@ -142,22 +142,24 @@ final readonly class Known
             $post->comment_status === 'open' && post_type_supports($post->post_type, 'comments'),
             self::names($post, 'post_tag'),
             self::names($post, 'category'),
-            $questions === null ? null : Question::ofBlocks($questions),
-            array_map(static fn(array $block): HowTo => HowTo::ofBlock($block, $picture), $blocks['yoast/how-to-block'] ?? []),
+            $questions === [] ? null : Question::ofBlocks($questions),
+            array_map(static fn(array $block): HowTo => HowTo::ofBlock($block, $picture), self::blocks($blocks, 'yoast/how-to-block')),
         );
     }
 
     /**
      * @param array<array-key, mixed> $parsed
      *
-     * @return array<string, list<array<array-key, mixed>>> the attributes of each block, by the name of the block
+     * @return list<array<array-key, mixed>> the attributes of each block with this name, inside other blocks too
      */
-    private static function blocks(array $parsed): array
+    private static function blocks(array $parsed, string $name): array
     {
         $found = [];
         foreach (array_map(Stored::list(...), $parsed) as $block) {
-            $found[Stored::text($block['blockName'] ?? null)][] = Stored::list($block['attrs'] ?? null);
-            $found = array_merge_recursive($found, self::blocks(Stored::list($block['innerBlocks'] ?? null)));
+            if (($block['blockName'] ?? null) === $name) {
+                $found[] = Stored::list($block['attrs'] ?? null);
+            }
+            $found = [...$found, ...self::blocks(Stored::list($block['innerBlocks'] ?? null), $name)];
         }
 
         return $found;
