@@ -89,11 +89,14 @@ final class CurrentPageTest extends WordPressTestCase
 
     public function testLatestPostsAreSharedAsTheSettingsSay(): void
     {
-        self::visit([]);
-        $page = self::page(['open_graph_frontpage_desc' => 'About %%sitename%%', 'open_graph_frontpage_image_id' => self::picture()]);
+        update_option('blogdescription', 'Coffee');
+        $page = self::page([], ['open_graph_frontpage_desc' => 'About %%sitename%%', 'open_graph_frontpage_image_id' => self::picture()]);
 
         self::assertSame(['Sample Roastery', 'About Sample Roastery'], [$page->socialTitle, $page->socialDescription]);
         self::assertStringEndsWith('/wide.png', $page->image->url ?? '');
+        self::assertSame('Coffee', $page->description);
+        self::assertSame('Written', self::page([], ['metadesc-home-wpseo' => 'Written'])->description);
+        update_option('blogdescription', '');
     }
 
     public function testATerm(): void
@@ -159,6 +162,9 @@ final class CurrentPageTest extends WordPressTestCase
         update_option('woocommerce_shop_page_id', self::post(['post_type' => 'page', 'post_title' => 'Shop'])->ID);
         $page = self::page(['post_type' => 'product', 'paged' => 2], ['title-product' => '%%title%% of mugs', 'title-page' => '%%title%% |']);
         self::assertSame([Kind::Single, 'Shop of mugs', 'Shop |', 'https://example.com/shop/page/2/'], [$page->kind, $page->title, $page->socialTitle, $page->canonical]);
+        update_option('show_on_front', 'page');
+        update_option('page_on_front', get_option('woocommerce_shop_page_id'));
+        self::assertSame(Kind::FrontPage, self::page(['post_type' => 'product'])->kind);
         unregister_post_type('product');
     }
 }

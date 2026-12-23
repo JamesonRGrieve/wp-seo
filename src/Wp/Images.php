@@ -53,7 +53,7 @@ final readonly class Images
     /** The address of a page's main image: that of its post, or of the first post in a list. An empty text for none. */
     public function main(Shown $shown): string
     {
-        $single = $shown->kind === Kind::FrontPage || ($shown->kind === Kind::Single && !$shown->shop);
+        $single = $shown->kind->isSingle() && !$shown->shop;
         $first = $shown->query->posts[0] ?? null;
         $post = match (true) {
             $single => $shown->post,

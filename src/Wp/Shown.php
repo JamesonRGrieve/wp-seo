@@ -39,7 +39,11 @@ final readonly class Shown
     public static function by(\WP_Query $query): self
     {
         $shop = self::shop($query);
-        $kind = $shop === null ? self::kind($query) : Kind::Single;
+        $kind = match (true) {
+            $shop === null => self::kind($query),
+            get_option('show_on_front') === 'page' && Stored::number(get_option('page_on_front')) === $shop->ID => Kind::FrontPage,
+            default => Kind::Single,
+        };
         $object = $shop ?? $query->get_queried_object();
         $post = $object instanceof \WP_Post ? $object : null;
 

@@ -107,6 +107,7 @@ final readonly class CurrentPage
 
         $settings = $this->settings;
         $fields = $kind !== Kind::LatestPosts ? new Fields() : new Fields(
+            description: $settings->text('metadesc-home-wpseo') ?: get_bloginfo('description'),
             socialTitle: $settings->text('open_graph_frontpage_title'),
             socialDescription: $settings->text('open_graph_frontpage_desc'),
             socialImage: $settings->text('open_graph_frontpage_image'),
