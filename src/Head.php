@@ -78,10 +78,10 @@ final readonly class Head
             Tag::property('og:description', $this->socialDescription($page)),
             Tag::property('og:url', $page->written !== '' && $page->kind !== Kind::PostsPage ? $page->written : $page->url),
             Tag::property('og:site_name', $this->siteName),
-            Tag::property('article:publisher', $single ? $page->publisher : ''),
-            Tag::property('article:author', $single ? $page->authorFacebook : ''),
-            Tag::property('article:published_time', $single ? $page->published : ''),
-            Tag::property('article:modified_time', $single ? $page->modified : ''),
+            Tag::property('article:publisher', $single ? $page->credits->publisher : ''),
+            Tag::property('article:author', $single ? $page->credits->facebook : ''),
+            Tag::property('article:published_time', $single ? $page->credits->published : ''),
+            Tag::property('article:modified_time', $single ? $page->credits->modified : ''),
             Tag::property('og:image', $image->url),
             Tag::property('og:image:width', self::size($image->width)),
             Tag::property('og:image:height', self::size($image->height)),
@@ -92,7 +92,7 @@ final readonly class Head
     /** @return list<Tag> Yoast prints the author's name as part of its Open Graph tags */
     private function author(Page $page, bool $openGraph): array
     {
-        return $openGraph && $page->kind->isSingle() ? [Tag::name('author', $page->author)] : [];
+        return $openGraph && $page->kind->isSingle() ? [Tag::name('author', $page->credits->author)] : [];
     }
 
     /** @return list<Tag> X reads the Open Graph tags, so its own are only for what differs */
@@ -107,7 +107,7 @@ final readonly class Head
             Tag::name('twitter:title', $page->xTitle !== '' ? $page->xTitle : ($page->kind === Kind::Search ? $page->title : $title)),
             Tag::name('twitter:description', $page->xDescription !== '' ? $page->xDescription : $description),
             Tag::name('twitter:image', ($page->xImage ?? $image)->url ?? ''),
-            Tag::name('twitter:creator', $page->kind->isSingle() ? self::account($page->creator) : ''),
+            Tag::name('twitter:creator', $page->kind->isSingle() ? self::account($page->credits->creator) : ''),
             Tag::name('twitter:site', self::account($this->settings->text('twitter_site'))),
         ];
     }
@@ -118,7 +118,7 @@ final readonly class Head
         if ($page->kind !== Kind::Single) {
             return [];
         }
-        $labels = array_filter([$this->writtenBy => $page->author, $this->readingTime => $page->readingTime]);
+        $labels = array_filter([$this->writtenBy => $page->credits->author, $this->readingTime => $page->credits->readingTime]);
         $tags = [];
         foreach (array_keys($labels) as $index => $label) {
             $tags[] = Tag::name('twitter:label' . ($index + 1), (string) $label);

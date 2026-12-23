@@ -8,6 +8,7 @@ namespace WpSeo\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use WpSeo\Credits;
 use WpSeo\Head;
 use WpSeo\Image;
 use WpSeo\Kind;
@@ -47,10 +48,7 @@ final class HeadTest extends TestCase
             url: self::SITE . '/a-plain-post/',
             canonical: self::SITE . '/a-plain-post/',
             image: self::wide(),
-            author: 'Morgan Demo',
-            publisher: 'https://www.facebook.com/example',
-            published: '2026-01-15T10:00:00+00:00',
-            creator: 'example',
+            credits: new Credits('Morgan Demo', creator: 'example', publisher: 'https://www.facebook.com/example', published: '2026-01-15T10:00:00+00:00'),
         );
 
         self::assertSame([
@@ -139,7 +137,7 @@ final class HeadTest extends TestCase
 
     public function testOnlyOnePostOrPageNamesItsAuthorAndPublisher(): void
     {
-        $tags = self::printed(new Page(Kind::Term, title: 'Beans', author: 'Morgan Demo', creator: 'morgan', publisher: 'https://www.facebook.com/example'));
+        $tags = self::printed(new Page(Kind::Term, title: 'Beans', credits: new Credits('Morgan Demo', creator: 'morgan', publisher: 'https://www.facebook.com/example')));
 
         self::assertSame([
             'property og:locale = en_US', 'property og:type = article', 'property og:title = Beans', 'property og:site_name = Sample Roastery',
@@ -164,7 +162,7 @@ final class HeadTest extends TestCase
     public function testTheFrontPageCarriesTheVerificationCodes(): void
     {
         $settings = ['googleverify' => 'google-demo-code', 'msverify' => 'ABCDEF0123456789'];
-        $tags = self::printed(new Page(Kind::FrontPage, author: 'Morgan Demo'), $settings);
+        $tags = self::printed(new Page(Kind::FrontPage, credits: new Credits('Morgan Demo')), $settings);
 
         self::assertSame(['name msvalidate.01 = ABCDEF0123456789', 'name google-site-verification = google-demo-code'], array_slice($tags, -2));
         self::assertNotContains('name twitter:label1 = Written by', $tags);
@@ -174,7 +172,7 @@ final class HeadTest extends TestCase
     /** From Yoast's source: the recorded site has Open Graph switched on. */
     public function testWithoutOpenGraphXGetsItsOwnTexts(): void
     {
-        $page = new Page(Kind::Single, title: 'A plain post', description: 'Plain.', image: self::wide(), author: 'Morgan Demo', readingTime: '3 minutes');
+        $page = new Page(Kind::Single, title: 'A plain post', description: 'Plain.', image: self::wide(), credits: new Credits('Morgan Demo', readingTime: '3 minutes'));
 
         self::assertSame([
             'name description = Plain.',

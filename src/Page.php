@@ -14,9 +14,6 @@ final readonly class Page
      * @param string $canonical the address search engines should use, with its page number
      * @param string $written   the canonical address somebody filled in
      * @param ?Image $xImage    an image somebody chose for X only
-     * @param string $published only for posts, as is $creator
-     * @param string $creator   the X account of the post's author
-     * @param string $readingTime in words, such as "3 minutes"
      */
     public function __construct(
         public Kind $kind,
@@ -34,12 +31,6 @@ final readonly class Page
         public string $xTitle = '',
         public string $xDescription = '',
         public ?Image $xImage = null,
-        public string $author = '',
-        public string $authorFacebook = '',
-        public string $creator = '',
-        public string $publisher = '',
-        public string $published = '',
-        public string $modified = '',
-        public string $readingTime = '',
+        public Credits $credits = new Credits(),
     ) {}
 }
