@@ -15,14 +15,18 @@ final readonly class Settings
         'sc-smstar' => '⋆', 'sc-pipe' => '|', 'sc-tilde' => '~', 'sc-laquo' => '«', 'sc-raquo' => '»', 'sc-lt' => '>', 'sc-gt' => '<',
     ];
 
+    /** @var array<array-key, scalar> */
+    private array $stored;
+
     /** @param array<array-key, mixed> $stored the options wpseo, wpseo_titles and wpseo_social together, as their names don't overlap */
-    public function __construct(private array $stored, private Phrases $phrases = new Phrases()) {}
+    public function __construct(array $stored, private Phrases $phrases = new Phrases())
+    {
+        $this->stored = array_filter($stored, is_scalar(...)); // the lists among them aren't read here
+    }
 
     public function text(string $name): string
     {
-        $value = $this->stored[$name] ?? null;
-
-        return is_scalar($value) ? (string) $value : $this->defaultText($name);
+        return (string) ($this->stored[$name] ?? $this->defaultText($name));
     }
 
     /** A title setting that was emptied means the default, not a page without a title. */
@@ -35,17 +39,13 @@ final readonly class Settings
 
     public function flag(string $name): bool
     {
-        $value = $this->stored[$name] ?? null;
-
-        return is_scalar($value) ? (bool) $value : self::defaultFlag($name);
+        return (bool) ($this->stored[$name] ?? self::defaultFlag($name));
     }
 
     /** The id of a post, term, user or image; 0 for none. */
     public function id(string $name): int
     {
-        $value = $this->stored[$name] ?? null;
-
-        return is_numeric($value) ? max(0, (int) $value) : 0;
+        return max(0, (int) ($this->stored[$name] ?? 0));
     }
 
     public function separator(): string

@@ -52,7 +52,7 @@ final class FieldsTest extends TestCase
         self::assertEquals(new Fields(), Fields::ofTerm(['wpseo_title' => '', 'wpseo_noindex' => 'default', 'wpseo_desc' => ['damaged']]));
     }
 
-    /** @return iterable<string, array{array<string, string>, bool, string}> stored fields, the type's setting, the tag's start */
+    /** @return iterable<string, array{array<string, string>, bool, non-empty-string}> stored fields, the type's setting, the tag's start */
     public static function robots(): iterable
     {
         yield 'follows a type that is shown' => [['meta-robots-noindex' => '0'], true, 'index, follow'];
@@ -61,7 +61,10 @@ final class FieldsTest extends TestCase
         yield 'shown itself' => [['meta-robots-noindex' => '2'], false, 'index, follow'];
     }
 
-    /** @param array<string, string> $meta */
+    /**
+     * @param array<string, string> $meta
+     * @param non-empty-string      $expected
+     */
     #[DataProvider('robots')]
     public function testRobots(array $meta, bool $indexByDefault, string $expected): void
     {

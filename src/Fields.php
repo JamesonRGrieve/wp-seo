@@ -33,10 +33,12 @@ final readonly class Fields
     /** @param array<array-key, mixed> $meta a post's fields, named without "_yoast_wpseo_" */
     public static function ofPost(array $meta): self
     {
+        $texts = self::texts($meta);
+
         return self::read(
-            $meta,
+            $texts,
             'metadesc',
-            match (self::text($meta, 'meta-robots-noindex')) {
+            match ($texts['meta-robots-noindex'] ?? '') {
                 '1' => false,
                 '2' => true,
                 default => null,
@@ -48,14 +50,14 @@ final readonly class Fields
     public static function ofTerm(array $meta): self
     {
         $named = [];
-        foreach ($meta as $name => $value) {
+        foreach (self::texts($meta) as $name => $value) {
             $named[preg_replace('/^wpseo_/', '', (string) $name) ?? ''] = $value;
         }
 
         return self::read(
             $named,
             'desc',
-            match (self::text($named, 'noindex')) {
+            match ($named['noindex'] ?? '') {
                 'noindex' => false,
                 'index' => true,
                 default => null,
@@ -68,35 +70,37 @@ final readonly class Fields
         return Robots::fromStored($this->index ?? $indexByDefault, $this->follow, $this->robots);
     }
 
-    /** @param array<array-key, mixed> $meta */
+    /** @param array<array-key, string> $meta */
     private static function read(array $meta, string $description, ?bool $index): self
     {
         return new self(
-            title: self::text($meta, 'title'),
-            description: self::text($meta, $description),
-            canonical: self::text($meta, 'canonical'),
-            crumb: self::text($meta, 'bctitle'),
-            socialTitle: self::text($meta, 'opengraph-title'),
-            socialDescription: self::text($meta, 'opengraph-description'),
-            socialImage: self::text($meta, 'opengraph-image'),
-            socialImageId: (int) self::text($meta, 'opengraph-image-id'),
-            xTitle: self::text($meta, 'twitter-title'),
-            xDescription: self::text($meta, 'twitter-description'),
-            xImage: self::text($meta, 'twitter-image'),
-            xImageId: (int) self::text($meta, 'twitter-image-id'),
+            title: $meta['title'] ?? '',
+            description: $meta[$description] ?? '',
+            canonical: $meta['canonical'] ?? '',
+            crumb: $meta['bctitle'] ?? '',
+            socialTitle: $meta['opengraph-title'] ?? '',
+            socialDescription: $meta['opengraph-description'] ?? '',
+            socialImage: $meta['opengraph-image'] ?? '',
+            socialImageId: (int) ($meta['opengraph-image-id'] ?? ''),
+            xTitle: $meta['twitter-title'] ?? '',
+            xDescription: $meta['twitter-description'] ?? '',
+            xImage: $meta['twitter-image'] ?? '',
+            xImageId: (int) ($meta['twitter-image-id'] ?? ''),
             index: $index,
-            follow: self::text($meta, 'meta-robots-nofollow') !== '1',
-            robots: self::text($meta, 'meta-robots-adv'),
-            pageType: self::text($meta, 'schema_page_type'),
-            articleType: self::text($meta, 'schema_article_type'),
+            follow: ($meta['meta-robots-nofollow'] ?? '') !== '1',
+            robots: $meta['meta-robots-adv'] ?? '',
+            pageType: $meta['schema_page_type'] ?? '',
+            articleType: $meta['schema_article_type'] ?? '',
         );
     }
 
-    /** @param array<array-key, mixed> $meta */
-    private static function text(array $meta, string $name): string
+    /**
+     * @param array<array-key, mixed> $meta
+     *
+     * @return array<array-key, string>
+     */
+    private static function texts(array $meta): array
     {
-        $value = $meta[$name] ?? null;
-
-        return is_scalar($value) ? (string) $value : '';
+        return array_map(strval(...), array_filter($meta, is_scalar(...)));
     }
 }
