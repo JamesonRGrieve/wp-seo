@@ -31,6 +31,7 @@ const DISABLE_WP_CRON = true;
 const WP_HTTP_BLOCK_EXTERNAL = true;
 const WP_INSTALLING = true;
 define('WP_CONTENT_DIR', $content);
+const WP_CONTENT_URL = 'https://example.com/wp-content';
 $table_prefix = 'wp_';
 $_SERVER += ['HTTP_HOST' => 'example.com', 'SERVER_NAME' => 'example.com', 'REQUEST_URI' => '/', 'REQUEST_METHOD' => 'GET', 'SERVER_PROTOCOL' => 'HTTP/1.1', 'REMOTE_ADDR' => '127.0.0.1'];
 

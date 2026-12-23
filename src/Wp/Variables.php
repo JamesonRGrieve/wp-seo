@@ -117,7 +117,7 @@ final readonly class Variables
             default => null,
         };
 
-        return $field === null ? null : get_the_author_meta($field, $this->author);
+        return $field === null ? null : Stored::text(get_the_author_meta($field, $this->author)); // an ID is a number
     }
 
     /** What Yoast makes of the text when nobody wrote an excerpt: cut at the last space before the limit. */

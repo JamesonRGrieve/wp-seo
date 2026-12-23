@@ -77,7 +77,11 @@ abstract class WordPressTestCase extends TestCase
     protected static function visit(array $query): \WP_Query
     {
         global $wp_query, $wp_the_query, $post;
-        $wp_the_query = new \WP_Query($query);
+        $wp_the_query = new \WP_Query();
+        $wp_the_query->query($query); // the constructor ignores an empty query, which is the front page
+        if ($wp_the_query->posts === [] && $wp_the_query->is_singular()) {
+            $wp_the_query->set_404(); // as WP::handle_404() does for a visitor
+        }
         $wp_query = $wp_the_query;
         $post = $wp_query->post;
 
