@@ -105,6 +105,13 @@ final class VariablesTest extends WordPressTestCase
         self::assertNotNull($variables->value('currenttime'));
     }
 
+    public function testMidnightWrittenAsTheHourAloneIsStillATime(): void
+    {
+        update_option('time_format', '\\0'); // what the format G gives at midnight, at any hour
+
+        self::assertSame('0', self::of()->value('currenttime'));
+    }
+
     /** @return iterable<string, array{array<string, int|list<string>|string>, string, ?string}> */
     public static function queries(): iterable
     {

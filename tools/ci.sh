@@ -125,7 +125,8 @@ main() {
 
 	# ---- fast tier: measure, then judge ------------------------------------------------------------------------
 	record "$measure" phpstan "${php[@]}" vendor/bin/phpstan analyse --error-format=json --no-progress --memory-limit=2G
-	record "$measure" psalm "${php[@]}" vendor/bin/psalm --no-progress --no-cache --stats
+	# On GitHub, Psalm would mark its findings as errors on a green run; they don't count here (psalm.xml).
+	record "$measure" psalm "${php[@]}" vendor/bin/psalm --no-progress --no-cache --stats --output-format=console
 	record "$measure" basedpyright "${py[@]}" uv run --frozen basedpyright --outputjson
 	record "$measure" ruff "${py[@]}" uv run --frozen ruff check --output-format json .
 	record "$measure" vulture "${py[@]}" uv run --frozen vulture tools --min-confidence 80

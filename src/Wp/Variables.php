@@ -55,11 +55,11 @@ final readonly class Variables
             'pt_single' => Stored::text($this->postType()->labels->singular_name ?? ''),
             'pt_plural' => Stored::text($this->postType()->labels->name ?? ''),
             'term404' => sanitize_text_field(str_replace('-', ' ', self::query('pagename') ?: self::query('name'))),
-            'currentdate' => wp_date(self::format('date_format')) ?: '',
-            'currenttime' => wp_date(self::format('time_format')) ?: '',
-            'currentday' => wp_date('j') ?: '',
-            'currentmonth' => wp_date('F') ?: '',
-            'currentyear' => wp_date('Y') ?: '',
+            'currentdate' => (string) wp_date(self::format('date_format')),
+            'currenttime' => (string) wp_date(self::format('time_format')),
+            'currentday' => (string) wp_date('j'),
+            'currentmonth' => (string) wp_date('F'),
+            'currentyear' => (string) wp_date('Y'),
             default => null,
         };
     }
