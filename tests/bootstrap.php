@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-/* A real WordPress on a temporary SQLite database: stand-ins for its functions would only repeat what we believe about them. */
+/* A real WordPress on a temporary SQLite database, or on the MariaDB that TEST_DB_HOST names (tools/ci.sh runs both): stand-ins for its functions would only repeat what we believe about them. */
 
 // PHPUnit loads this file inside a function, and WordPress expects these to be global.
 global $wpdb, $wp_rewrite, $wp, $wp_query, $wp_the_query, $wp_locale, $table_prefix, $wp_version, $shortcode_tags, $wp_theme_directories;
@@ -14,7 +14,9 @@ require __DIR__ . '/../vendor/autoload.php';
 $content = sys_get_temp_dir() . '/wp-seo-' . getmypid();
 $sqlite = realpath(__DIR__ . '/../vendor/wordpress/sqlite-database-integration');
 mkdir($content . '/themes', recursive: true);
-file_put_contents($content . '/db.php', "<?php const DB_ENGINE = 'sqlite'; require '{$sqlite}/wp-includes/sqlite/db.php';");
+if (getenv('TEST_DB_HOST') === false) {
+    file_put_contents($content . '/db.php', "<?php const DB_ENGINE = 'sqlite'; require '{$sqlite}/wp-includes/sqlite/db.php';");
+}
 register_shutdown_function(static function () use ($content): void {
     require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
     require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
@@ -24,9 +26,11 @@ register_shutdown_function(static function () use ($content): void {
 define('ABSPATH', dirname(__DIR__) . '/vendor/wordpress/core/');
 define('DB_PATH', $content . '/wp.sqlite'); // not in memory: the plugin's installer opens a connection of its own
 const DB_NAME = 'wp';
-const DB_USER = '';
-const DB_PASSWORD = '';
-const DB_HOST = '';
+const DB_USER = 'wp';
+const DB_CHARSET = 'utf8mb4';
+const DB_COLLATE = '';
+define('DB_PASSWORD', (string) getenv('TEST_DB_PASSWORD'));
+define('DB_HOST', (string) getenv('TEST_DB_HOST'));
 const DISABLE_WP_CRON = true;
 const WP_HTTP_BLOCK_EXTERNAL = true;
 const WP_INSTALLING = true;

@@ -23,7 +23,7 @@ Yoast stored. PHP rules: SOP *Stack Standards → PHP*.
   `tools/ci.sh <dir> bootstrap` on a runner lane rebuilds it.
 - `SettingsPage` changes Yoast's options, one tab at a time and only what was changed; `SettingList` says what is on each tab.
 - `Handover` marks Yoast's copies as outdated on the way back to Yoast, so it shows what was edited meanwhile.
-- `tests/bootstrap.php` starts a real WordPress 7.2 on a temporary SQLite database for the tests in `tests/Unit/Wp/`.
+- `tests/bootstrap.php` starts a real WordPress 7.2 on a temporary SQLite database for the tests in `tests/Unit/Wp/`. The gate runs the tests a second time on MariaDB (`TEST_DB_HOST`).
 - `tools/ci.sh` — the gate, on a build runner lane or GitHub Actions, never on the desktop. `tools/ratchet.py` and
   `tools/test_ratchet.py` are shared, byte-identical; change them in opnsense-alloy first.
 
