@@ -27,7 +27,7 @@ final readonly class Schema
     public function graph(): array
     {
         $entry = $this->facts->entry;
-        if ($entry?->locked === true) {
+        if ($entry !== null && $entry->locked) {
             return [$this->lockedPage($entry), $this->website(), ...$this->company()];
         }
 
@@ -213,7 +213,7 @@ final readonly class Schema
 
         return array_values(array_filter([
             $owner === null || $same ? null : $this->person($owner, true, $this->isProfile(), false),
-            $author === null ? null : $this->person($same ? $owner : $author, $same, $kind === Kind::Author || $this->isProfile(), $single),
+            $author === null ? null : $this->person($owner !== null && $same ? $owner : $author, $same, $kind === Kind::Author || $this->isProfile(), $single),
         ]));
     }
 

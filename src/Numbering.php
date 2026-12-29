@@ -48,8 +48,9 @@ final readonly class Numbering
         if (!$this->pretty || $this->loop !== '') {
             return $first . (str_contains($first, '?') ? '&' : '?') . ($this->loop !== '' ? $this->loop : 'page') . "={$number}";
         }
-        [$path, $query] = [...explode('?', $first, 2), ''];
+        $parts = explode('?', $first, 2);
+        $query = $parts[1] ?? '';
 
-        return rtrim($path, '/') . ($this->list ? "/{$this->base}" : '') . "/{$number}" . ($this->slash ? '/' : '') . ($query === '' ? '' : "?{$query}");
+        return rtrim($parts[0], '/') . ($this->list ? "/{$this->base}" : '') . "/{$number}" . ($this->slash ? '/' : '') . ($query === '' ? '' : "?{$query}");
     }
 }

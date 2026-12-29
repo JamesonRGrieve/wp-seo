@@ -98,7 +98,7 @@ final readonly class Cleanup
         $off = fn(string $what): bool => $this->settings->flag("remove_{$what}");
         $comments = $query->is_comment_feed();
         $whole = in_array($query->query, [['feed' => 'feed'], ['feed' => 'atom'], ['feed' => 'rdf']], true);
-        $id = (int) $query->get_queried_object_id();
+        $id = $query->get_queried_object_id();
 
         return match (true) {
             $off('atom_rdf_feeds') && in_array($query->get('feed'), ['atom', 'rdf'], true),

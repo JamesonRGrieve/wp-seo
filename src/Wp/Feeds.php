@@ -63,7 +63,7 @@ final readonly class Feeds
         return wpautop(str_ireplace(
             ['%%AUTHORLINK%%', '%%POSTLINK%%', '%%BLOGLINK%%', '%%BLOGDESCLINK%%'],
             [
-                $post === null ? '' : self::link(get_author_posts_url((int) $post->post_author), esc_html((string) get_the_author())),
+                $post === null ? '' : self::link(get_author_posts_url((int) $post->post_author), esc_html(get_the_author())),
                 self::link((string) get_permalink(), esc_html(get_the_title())),
                 self::link(home_url(), $name),
                 self::link(home_url(), $name . ' - ' . esc_html(get_bloginfo('description'))),

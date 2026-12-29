@@ -52,7 +52,7 @@ final readonly class Shown
             $kind,
             $post,
             $object instanceof \WP_Term ? $object : null,
-            $post !== null ? (int) $post->post_author : ($kind === Kind::Author ? (int) $query->get_queried_object_id() : 0),
+            $post !== null ? (int) $post->post_author : ($kind === Kind::Author ? $query->get_queried_object_id() : 0),
             $shop !== null,
             self::numbering($query, $kind, $shop !== null),
         );

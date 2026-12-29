@@ -14,6 +14,7 @@ final readonly class TermSitemap implements SitemapSource
 {
     public function __construct(private Settings $settings, private int $size) {}
 
+    #[\Override]
     public function index(): array
     {
         $maps = [];
@@ -27,6 +28,7 @@ final readonly class TermSitemap implements SitemapSource
         return $maps;
     }
 
+    #[\Override]
     public function page(string $name, int $number): ?array
     {
         $taxonomy = get_taxonomy($name);
@@ -65,7 +67,7 @@ final readonly class TermSitemap implements SitemapSource
      */
     private static function modified(\WP_Taxonomy $taxonomy, array $terms): string
     {
-        $types = array_values((array) $taxonomy->object_type);
+        $types = array_values($taxonomy->object_type);
         $newest = get_posts(['post_type' => $types, 'tax_query' => [['taxonomy' => $taxonomy->name, 'terms' => $terms]], 'orderby' => 'modified', 'numberposts' => 1])[0] ?? null;
 
         return $newest !== null ? Posts::moment($newest->post_modified_gmt) : max(['', ...array_map(Posts::modified(...), $types)]);

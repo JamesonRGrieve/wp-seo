@@ -36,10 +36,10 @@ final class Text
         $text = self::strip(self::replace(['@<(pre|code)[^>]*?>.*?</\\1>@si' => '', '@><@' => '> <'], "{$title} {$html}"));
         $letters = preg_match('/[а-я]/ui', $text) === 1 ? self::CYRILLIC : '';
 
-        return count((array) str_word_count(self::replace(['/&[a-z0-9]+;/i' => ' '], htmlentities($text)), 1, $letters));
+        return count(str_word_count(self::replace(['/&[a-z0-9]+;/i' => ' '], htmlentities($text)), 1, $letters));
     }
 
-    /** @param array<string, string> $rules */
+    /** @param array<non-empty-string, string> $rules */
     private static function replace(array $rules, string $text): string
     {
         return preg_replace(array_keys($rules), array_values($rules), $text) ?? $text;

@@ -15,6 +15,7 @@ final readonly class PostSitemap implements SitemapSource
 {
     public function __construct(private Settings $settings, private int $size) {}
 
+    #[\Override]
     public function index(): array
     {
         $maps = [];
@@ -28,6 +29,7 @@ final readonly class PostSitemap implements SitemapSource
         return $maps;
     }
 
+    #[\Override]
     public function page(string $name, int $number): ?array
     {
         $offset = ($number - 1) * $this->size;

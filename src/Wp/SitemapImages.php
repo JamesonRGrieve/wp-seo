@@ -46,7 +46,7 @@ final class SitemapImages
         }
 
         return match (true) {
-            str_starts_with($url, '//') => wp_parse_url(home_url(), PHP_URL_SCHEME) . ":{$url}",
+            str_starts_with($url, '//') => (string) wp_parse_url(home_url(), PHP_URL_SCHEME) . ":{$url}",
             str_starts_with($url, '/') => home_url() . $url,
             default => $url,
         };
@@ -62,8 +62,9 @@ final class SitemapImages
             $listed = wp_parse_id_list(Stored::text($chosen['ids'] ?? $chosen['include'] ?? null));
             $parent = Stored::number($chosen['id'] ?? $post);
             if ($listed !== [] || $parent > 0) {
-                $which = $listed !== [] ? ['post__in' => $listed] : ['post_parent' => $parent, 'post__not_in' => wp_parse_id_list(Stored::text($chosen['exclude'] ?? null))];
-                $ids = [...$ids, ...get_posts(['post_type' => 'attachment', 'post_mime_type' => 'image', 'numberposts' => -1, 'fields' => 'ids', ...$which])];
+                $ids = [...$ids, ...($listed !== []
+                    ? get_posts(['post_type' => 'attachment', 'post_mime_type' => 'image', 'numberposts' => -1, 'fields' => 'ids', 'post__in' => $listed])
+                    : get_posts(['post_type' => 'attachment', 'post_mime_type' => 'image', 'numberposts' => -1, 'fields' => 'ids', 'post_parent' => $parent, 'post__not_in' => wp_parse_id_list(Stored::text($chosen['exclude'] ?? null))]))];
             }
         }
 

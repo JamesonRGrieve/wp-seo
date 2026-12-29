@@ -275,7 +275,8 @@ final readonly class SettingList
     private static function ai(): array
     {
         $pages = [];
-        foreach (get_pages() ?: [] as $page) {
+        $found = get_pages();
+        foreach ($found === false ? [] : $found as $page) {
             $pages[$page->ID] = $page->post_title !== '' ? $page->post_title : "#{$page->ID}";
         }
         $page = static fn(string $name, string $label): Field => new Field($name, $label, Input::Choice, ['' => __('None', 'wp-seo')] + $pages);

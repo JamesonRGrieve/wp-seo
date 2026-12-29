@@ -24,7 +24,7 @@ final readonly class Template
         foreach ($names as $name) {
             $values["%%{$name}%%"] = $value($name);
         }
-        $known = array_filter($values, is_string(...));
+        $known = array_filter($values, static fn(?string $value): bool => $value !== null);
         $text = str_replace(array_keys($known), array_values($known), $text);
         $text = str_replace(array_keys($values), '', $text); // the ones without a value
 

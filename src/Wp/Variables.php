@@ -75,7 +75,7 @@ final readonly class Variables
         return match ($name) {
             'title' => $post->post_title,
             'id' => (string) $post->ID,
-            'permalink' => get_permalink($post) ?: '',
+            'permalink' => (string) get_permalink($post),
             'excerpt' => $open ? self::excerpt($post) : '',
             'excerpt_only', 'caption' => $open ? $post->post_excerpt : '',
             'post_content' => $open ? strip_shortcodes($post->post_content) : '',
@@ -132,8 +132,9 @@ final readonly class Variables
             return $text;
         }
         $cut = wp_html_excerpt($text, $limit);
+        $space = strrpos($cut, ' ');
 
-        return substr($cut, 0, strrpos($cut, ' ') ?: null);
+        return substr($cut, 0, $space === false || $space === 0 ? null : $space);
     }
 
     private function customField(string $name): string

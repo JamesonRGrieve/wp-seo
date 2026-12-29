@@ -111,7 +111,7 @@ final readonly class Head
             Tag::name('twitter:card', 'summary_large_image'), // whatever the setting says
             Tag::name('twitter:title', $page->xTitle !== '' ? $page->xTitle : ($page->kind === Kind::Search ? $page->title : $title)),
             Tag::name('twitter:description', $page->xDescription !== '' ? $page->xDescription : $description),
-            Tag::name('twitter:image', ($page->xImage ?? $image)->url ?? ''),
+            Tag::name('twitter:image', (string) ($page->xImage ?? $image)?->url),
             Tag::name('twitter:creator', $page->kind->isSingle() ? self::account($page->credits->creator) : ''),
             Tag::name('twitter:site', self::account($this->settings->text('twitter_site'))),
         ];
@@ -126,7 +126,7 @@ final readonly class Head
         $labels = array_filter([$this->writtenBy => $page->credits->author, $this->readingTime => $page->credits->readingTime]);
         $tags = [];
         foreach (array_keys($labels) as $index => $label) {
-            $tags[] = Tag::name('twitter:label' . ($index + 1), (string) $label);
+            $tags[] = Tag::name('twitter:label' . ($index + 1), "{$label}");
             $tags[] = Tag::name('twitter:data' . ($index + 1), $labels[$label]);
         }
 

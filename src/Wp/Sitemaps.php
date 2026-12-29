@@ -60,8 +60,7 @@ final readonly class Sitemaps
         return match (true) {
             in_array($path, ['/sitemap.xml', '/wp-sitemap.xml'], true) => self::INDEX,
             preg_match('/^\/wp-sitemap-users-\d+\.xml$/', $path) === 1 => '/author-sitemap.xml',
-            preg_match('/^\/wp-sitemap-(?:posts|taxonomies)-([\w-]+)-\d+\.xml$/', $path, $name) === 1,
-            preg_match('/^\/([^\/]+)-sitemap[01]\.xml$/', $path, $name) === 1 => "/{$name[1]}-sitemap.xml",
+            preg_match('/^\/(?|wp-sitemap-(?:posts|taxonomies)-([\w-]+)-\d+|([^\/]+)-sitemap[01])\.xml$/', $path, $name) === 1 => "/{$name[1]}-sitemap.xml",
             default => '',
         };
     }
